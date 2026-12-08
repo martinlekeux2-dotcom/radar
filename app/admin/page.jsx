@@ -4,8 +4,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
+  ArrowDown,
   ArrowDownToLine,
   ArrowLeft,
+  ArrowUp,
   BarChart3,
   Bold,
   BookOpen,
@@ -1303,6 +1305,36 @@ function DailyFactEditor({ dailyFact, onSave, busy, error }) {
 
 function normalizeLiveUpdateForm(liveUpdate) {
   const record = liveUpdate && typeof liveUpdate === "object" ? liveUpdate : {};
+  const timeline = Array.isArray(record.timeline)
+    ? record.timeline.filter((entry) => entry && typeof entry === "object").map((entry) => ({
+        time: typeof entry.time === "string" ? entry.time : "",
+        title: typeof entry.title === "string" ? entry.title : "",
+        copy: typeof entry.copy === "string" ? entry.copy : "",
+        image_url: typeof entry.image_url === "string" ? entry.image_url : "",
+        link_url: typeof entry.link_url === "string" ? entry.link_url : "",
+        position: Number.isInteger(entry.position) && entry.position >= 0 ? entry.position : null,
+        color: normalizeLiveTitleColor(entry.color),
+        status: entry.status === "draft"
+          || (entry.status !== undefined && entry.status !== null && entry.status !== "published")
+          ? "draft"
+          : "published",
+        expanded: entry.expanded === true,
+      }))
+    : [];
+  const hasSavedOrder = timeline.length > 0
+    && timeline.every((entry) => Number.isInteger(entry.position))
+    && new Set(timeline.map((entry) => entry.position)).size === timeline.length;
+  const orderedTimeline = hasSavedOrder
+    ? timeline.sort((a, b) => a.position - b.position)
+    : timeline
+      .map((entry, index) => ({ entry, index, minutes: getLiveTimeMinutes(entry.time) }))
+      .sort((a, b) => {
+        const aIsUntimedDraft = a.minutes === -1 && a.entry.status === "draft";
+        const bIsUntimedDraft = b.minutes === -1 && b.entry.status === "draft";
+        if (aIsUntimedDraft !== bIsUntimedDraft) return aIsUntimedDraft ? -1 : 1;
+        return b.minutes - a.minutes || b.index - a.index;
+      })
+      .map(({ entry }) => entry);
 
   return {
     title: typeof record.title === "string" ? record.title : "",
@@ -1310,21 +1342,7 @@ function normalizeLiveUpdateForm(liveUpdate) {
     updated_at: typeof record.updated_at === "string" ? record.updated_at : "",
     cover_image_url: typeof record.cover_image_url === "string" ? record.cover_image_url : "",
     cover_image_caption: typeof record.cover_image_caption === "string" ? record.cover_image_caption : "",
-    timeline: Array.isArray(record.timeline)
-      ? record.timeline.filter((entry) => entry && typeof entry === "object").map((entry) => ({
-          time: typeof entry.time === "string" ? entry.time : "",
-          title: typeof entry.title === "string" ? entry.title : "",
-          copy: typeof entry.copy === "string" ? entry.copy : "",
-          image_url: typeof entry.image_url === "string" ? entry.image_url : "",
-          link_url: typeof entry.link_url === "string" ? entry.link_url : "",
-          color: normalizeLiveTitleColor(entry.color),
-          status: entry.status === "draft"
-            || (entry.status !== undefined && entry.status !== null && entry.status !== "published")
-            ? "draft"
-            : "published",
-          expanded: entry.expanded === true,
-        }))
-      : [],
+    timeline: orderedTimeline.map((entry, position) => ({ ...entry, position })),
   };
 }
 
@@ -1449,6 +1467,19 @@ function LiveUpdateEditor({ liveUpdate, onSave, busy, error }) {
     }));
   };
 
+  const moveTimelineEntry = (index, offset) => {
+    setForm((current) => {
+      const targetIndex = index + offset;
+      if (targetIndex < 0 || targetIndex >= current.timeline.length) return current;
+      const timeline = current.timeline.slice();
+      [timeline[index], timeline[targetIndex]] = [timeline[targetIndex], timeline[index]];
+      return {
+        ...current,
+        timeline: timeline.map((entry, position) => ({ ...entry, position })),
+      };
+    });
+  };
+
   const insertTimelineFormatting = (index, marker) => {
     const textarea = timelineCopyRefs.current[index];
     if (!textarea) return;
@@ -1465,14 +1496,7 @@ function LiveUpdateEditor({ liveUpdate, onSave, busy, error }) {
   };
 
   const timelineEntries = form.timeline || [];
-  const timelineEntriesInDisplayOrder = timelineEntries
-    .map((entry, index) => ({ entry, index, minutes: getLiveTimeMinutes(entry.time) }))
-    .sort((a, b) => {
-      const aIsUntimedDraft = a.minutes === -1 && a.entry.status === "draft";
-      const bIsUntimedDraft = b.minutes === -1 && b.entry.status === "draft";
-      if (aIsUntimedDraft !== bIsUntimedDraft) return aIsUntimedDraft ? -1 : 1;
-      return b.minutes - a.minutes || b.index - a.index;
-    });
+  const timelineEntriesInDisplayOrder = timelineEntries.map((entry, index) => ({ entry, index }));
 
   return (
     <>
@@ -1534,7 +1558,7 @@ function LiveUpdateEditor({ liveUpdate, onSave, busy, error }) {
           </figure>
         )}
         <div className="admin-form-wide">
-          <p className="admin-muted">Les actualisations les plus récentes s’affichent en premier. Ouvrez une actualisation pour ajouter une photo et un lien vers un article.</p>
+          <p className="admin-muted">Ouvrez une actualisation pour la déplacer avec les flèches ou ajouter une photo et un lien. L’ordre choisi s’affiche sur le LIVE; les questions restent placées selon leur heure.</p>
           {timelineEntriesInDisplayOrder.map(({ entry, index }, displayIndex) => (
             <details
               className="admin-live-entry"
@@ -1551,6 +1575,27 @@ function LiveUpdateEditor({ liveUpdate, onSave, busy, error }) {
                 <span className="admin-live-entry-edit">Modifier · photo et lien</span>
               </summary>
               <div className="admin-live-entry-fields">
+                <div className="admin-live-entry-order-controls">
+                  <span>Ordre sur le LIVE</span>
+                  <button
+                    aria-label={`Monter l’actualisation ${displayIndex + 1}`}
+                    className="admin-secondary-button"
+                    disabled={displayIndex === 0}
+                    onClick={() => moveTimelineEntry(index, -1)}
+                    type="button"
+                  >
+                    <ArrowUp size={15} /> Monter
+                  </button>
+                  <button
+                    aria-label={`Descendre l’actualisation ${displayIndex + 1}`}
+                    className="admin-secondary-button"
+                    disabled={displayIndex === timelineEntriesInDisplayOrder.length - 1}
+                    onClick={() => moveTimelineEntry(index, 1)}
+                    type="button"
+                  >
+                    <ArrowDown size={15} /> Descendre
+                  </button>
+                </div>
                 <input
                   aria-label={`Heure de l’événement ${displayIndex + 1}`}
                   maxLength={5}
@@ -1581,7 +1626,9 @@ function LiveUpdateEditor({ liveUpdate, onSave, busy, error }) {
                   type="button"
                   onClick={() => setForm((current) => ({
                     ...current,
-                    timeline: current.timeline.filter((_, entryIndex) => entryIndex !== index),
+                    timeline: current.timeline
+                      .filter((_, entryIndex) => entryIndex !== index)
+                      .map((item, position) => ({ ...item, position })),
                   }))}
                 >
                   Supprimer
@@ -1657,7 +1704,10 @@ function LiveUpdateEditor({ liveUpdate, onSave, busy, error }) {
             type="button"
             onClick={() => setForm((current) => ({
               ...current,
-              timeline: [...(current.timeline || []), { time: "", title: "", copy: "", color: LIVE_TITLE_COLOR_BLACK, status: "draft", expanded: true }],
+              timeline: [
+                { time: "", title: "", copy: "", position: 0, color: LIVE_TITLE_COLOR_BLACK, status: "draft", expanded: true },
+                ...(current.timeline || []).map((entry, index) => ({ ...entry, position: index + 1 })),
+              ],
             }))}
           >
             Ajouter une actualisation

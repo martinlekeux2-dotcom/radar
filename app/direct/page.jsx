@@ -21,8 +21,37 @@ function getLiveEventMinutes(event) {
 }
 
 function getLiveEvents(timeline, questions) {
+  const updates = timeline.map((entry, index) => ({
+    type: "update",
+    entry,
+    key: `update-${index}`,
+    index,
+    position: Number.isInteger(entry.position) ? entry.position : index,
+  }));
+  const hasSavedOrder = timeline.length > 0
+    && timeline.every((entry) => Number.isInteger(entry.position) && entry.position >= 0)
+    && new Set(timeline.map((entry) => entry.position)).size === timeline.length;
+
+  if (hasSavedOrder) {
+    updates.sort((a, b) => a.position - b.position);
+    const questionsByPosition = Array.from({ length: updates.length + 1 }, () => []);
+    for (const question of questions) {
+      const event = { type: "question", question, key: `question-${question.id}` };
+      const questionMinutes = getLiveEventMinutes(event);
+      const position = updates.reduce(
+        (count, update) => count + (getLiveEventMinutes(update) >= questionMinutes ? 1 : 0),
+        0,
+      );
+      questionsByPosition[position].push(event);
+    }
+
+    return questionsByPosition.flatMap((positionQuestions, index) => (
+      index < updates.length ? [...positionQuestions, updates[index]] : positionQuestions
+    ));
+  }
+
   return [
-    ...timeline.map((entry, index) => ({ type: "update", entry, key: `update-${index}`, index })),
+    ...updates,
     ...questions.map((question) => ({ type: "question", question, key: `question-${question.id}` })),
   ].sort((a, b) => {
     const timeDifference = getLiveEventMinutes(b) - getLiveEventMinutes(a);

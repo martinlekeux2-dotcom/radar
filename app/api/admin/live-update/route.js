@@ -51,12 +51,13 @@ function validateLiveUpdate(body) {
   if (invalidLinkIndex !== -1) {
     return { error: `Le lien de l’actualisation ${invalidLinkIndex + 1} doit être une URL HTTP ou HTTPS valide de 2 048 caractères maximum.` };
   }
-  const timeline = timelineEntries.map((entry) => ({
+  const timeline = timelineEntries.map((entry, position) => ({
     time: typeof entry.time === "string" ? entry.time.trim().slice(0, 5) : "",
     title: typeof entry.title === "string" ? entry.title.trim().slice(0, 120) : "",
     copy: typeof entry.copy === "string" ? entry.copy.trim() : "",
     image_url: typeof entry.image_url === "string" ? entry.image_url.trim() || null : null,
     link_url: typeof entry.link_url === "string" ? entry.link_url.trim() || null : null,
+    position,
     color: normalizeLiveTitleColor(entry.color),
     status: entry.status === "draft" ? "draft" : "published",
   }));
