@@ -7,6 +7,7 @@ const emptyLiveUpdate = {
   copy: "",
   link_url: "",
   link_label: "Suivre l’actualité",
+  timeline: [],
   is_published: false,
 };
 
@@ -16,6 +17,11 @@ function validateLiveUpdate(body) {
   const linkUrl = typeof body.link_url === "string" ? body.link_url.trim() : "";
   const linkLabel = typeof body.link_label === "string" ? body.link_label.trim() : "";
   const isPublished = body.is_published;
+  const timeline = Array.isArray(body.timeline) ? body.timeline.slice(0, 30).map((entry) => ({
+    time: typeof entry.time === "string" ? entry.time.trim().slice(0, 5) : "",
+    title: typeof entry.title === "string" ? entry.title.trim().slice(0, 120) : "",
+    copy: typeof entry.copy === "string" ? entry.copy.trim().slice(0, 600) : "",
+  })).filter((entry) => entry.time && (entry.title || entry.copy)) : [];
 
   if (typeof isPublished !== "boolean") {
     return { error: "Le choix de publication de l’information « En direct » n’est pas valide." };
@@ -37,6 +43,7 @@ function validateLiveUpdate(body) {
       copy,
       link_url: linkUrl || null,
       link_label: linkLabel || "Suivre l’actualité",
+      timeline,
       is_published: isPublished,
       updated_at: new Date().toISOString(),
     },
@@ -45,11 +52,19 @@ function validateLiveUpdate(body) {
 
 export async function GET(request) {
   return withAdmin(request, async ({ db }) => {
-    const { data, error } = await db
+    let { data, error } = await db
       .from("live_update")
-      .select("title, copy, link_url, link_label, is_published")
+      .select("title, copy, link_url, link_label, timeline, is_published")
       .eq("id", 1)
       .maybeSingle();
+
+    if (error?.message?.includes("timeline")) {
+      ({ data, error } = await db
+        .from("live_update")
+        .select("title, copy, link_url, link_label, is_published")
+        .eq("id", 1)
+        .maybeSingle());
+    }
 
     if (error) {
       return Response.json({ error: `Impossible de charger l’information « En direct » : ${error.message}` }, { status: 500 });
@@ -65,16 +80,27 @@ export async function PUT(request) {
     const validated = validateLiveUpdate(body.data);
     if (validated.error) return Response.json({ error: validated.error }, { status: 400 });
 
-    const { data, error } = await db
+    let { data, error } = await db
       .from("live_update")
       .upsert(validated.liveUpdate)
-      .select("title, copy, link_url, link_label, is_published")
+      .select("title, copy, link_url, link_label, timeline, is_published")
       .single();
+
+    if (error?.message?.includes("timeline")) {
+      const legacyLiveUpdate = { ...validated.liveUpdate };
+      delete legacyLiveUpdate.timeline;
+      ({ data, error } = await db
+        .from("live_update")
+        .upsert(legacyLiveUpdate)
+        .select("title, copy, link_url, link_label, is_published")
+        .single());
+    }
 
     if (error) {
       return Response.json({ error: `Impossible d’enregistrer l’information « En direct » : ${error.message}` }, { status: 500 });
     }
     revalidatePath("/", "page");
+    revalidatePath("/direct", "page");
     return Response.json({ liveUpdate: data });
   });
 }

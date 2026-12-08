@@ -87,6 +87,15 @@ function formatArticleTime(value) {
   return new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium", timeZone: "Europe/Paris" }).format(new Date(value));
 }
 
+function formatLiveTime(value) {
+  if (!value) return "À l’instant";
+  return new Intl.DateTimeFormat("fr-FR", {
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "Europe/Paris",
+  }).format(new Date(value));
+}
+
 function SectionHeading({ kicker, title, href = "#en-direct", linkLabel = "Tout voir" }) {
   return (
     <div className="section-heading mb-7 flex items-end justify-between gap-4 border-b border-line pb-4">
@@ -193,16 +202,15 @@ export default async function Home({ searchParams }) {
           <div className="briefing-strip">
             <div className="briefing-grid">
               <article className="briefing-card live-briefing-card">
-                <p className="eyebrow"><span className="live-dot" /> En direct</p>
+                <p className="live-card-status"><span className="live-radar-icon" aria-hidden="true"><span /></span> En direct</p>
                 {liveUpdate ? (
                   <>
+                    <p className="live-card-time">{formatLiveTime(liveUpdate.updated_at)}</p>
                     <h1 className="briefing-card-title">{liveUpdate.title}</h1>
                     <p className="briefing-card-copy">{renderInlineMarkdown(liveUpdate.copy)}</p>
-                    {liveUpdate.link_url && (
-                      <a className="briefing-card-link" href={liveUpdate.link_url} rel="noopener noreferrer" target="_blank">
-                        {liveUpdate.link_label || "Suivre l’actualité"} <ArrowUpRight size={14} aria-hidden="true" />
-                      </a>
-                    )}
+                    <Link className="live-card-button" href="/direct">
+                      {liveUpdate.link_label || "Suivre le direct"} <ArrowRight size={15} aria-hidden="true" />
+                    </Link>
                   </>
                 ) : featuredArticle ? (
                   <>

@@ -105,12 +105,21 @@ export async function getPublishedLiveUpdate() {
   const client = getPublicClient();
   if (!client) return null;
 
-  const { data, error } = await client
+  let { data, error } = await client
     .from("live_update")
-    .select("title, copy, link_url, link_label")
+    .select("title, copy, link_url, link_label, timeline, updated_at")
     .eq("id", 1)
     .eq("is_published", true)
     .maybeSingle();
+
+  if (error?.message?.includes("timeline")) {
+    ({ data, error } = await client
+      .from("live_update")
+      .select("title, copy, link_url, link_label, updated_at")
+      .eq("id", 1)
+      .eq("is_published", true)
+      .maybeSingle());
+  }
 
   if (error) throw new Error(`Impossible de charger l’information « En direct » : ${error.message}`);
   return data;

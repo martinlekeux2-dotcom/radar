@@ -1291,6 +1291,7 @@ function LiveUpdateEditor({ liveUpdate, onSave, busy, error }) {
     copy: "",
     link_url: "",
     link_label: "Suivre l’actualité",
+    timeline: [],
     is_published: false,
     ...liveUpdate,
   });
@@ -1301,10 +1302,20 @@ function LiveUpdateEditor({ liveUpdate, onSave, busy, error }) {
       copy: "",
       link_url: "",
       link_label: "Suivre l’actualité",
+      timeline: [],
       is_published: false,
       ...liveUpdate,
     });
   }, [liveUpdate]);
+
+  const updateTimelineEntry = (index, field, value) => {
+    setForm((current) => ({
+      ...current,
+      timeline: current.timeline.map((entry, entryIndex) =>
+        entryIndex === index ? { ...entry, [field]: value } : entry,
+      ),
+    }));
+  };
 
   return (
     <section className="admin-panel">
@@ -1314,7 +1325,56 @@ function LiveUpdateEditor({ liveUpdate, onSave, busy, error }) {
       <p className="admin-muted">Une seule information à la fois. Cochez l’option d’affichage pour la publier sur la page d’accueil. Elle remplace alors le contenu de la carte « En direct » sans modifier l’article « À la une ».</p>
       <form className="admin-form-grid" onSubmit={(event) => { event.preventDefault(); onSave(form); }}>
         <label className="admin-form-wide">Titre<input maxLength={120} onChange={(event) => setForm((current) => ({ ...current, title: event.target.value }))} value={form.title} /></label>
-        <label className="admin-form-wide">Texte<textarea maxLength={600} onChange={(event) => setForm((current) => ({ ...current, copy: event.target.value }))} rows={5} value={form.copy} /></label>
+        <label className="admin-form-wide">Introduction<textarea maxLength={600} onChange={(event) => setForm((current) => ({ ...current, copy: event.target.value }))} rows={5} value={form.copy} /></label>
+        <div className="admin-form-wide">
+          <p className="admin-muted">Déroulé du direct, du plus ancien au plus récent.</p>
+          {(form.timeline || []).map((entry, index) => (
+            <div className="admin-live-entry" key={`live-entry-${index}`}>
+              <input
+                aria-label={`Heure de l’événement ${index + 1}`}
+                maxLength={5}
+                onChange={(event) => updateTimelineEntry(index, "time", event.target.value)}
+                placeholder="10:30"
+                value={entry.time || ""}
+              />
+              <input
+                aria-label={`Titre de l’événement ${index + 1}`}
+                maxLength={120}
+                onChange={(event) => updateTimelineEntry(index, "title", event.target.value)}
+                placeholder="Titre"
+                value={entry.title || ""}
+              />
+              <textarea
+                aria-label={`Texte de l’événement ${index + 1}`}
+                maxLength={600}
+                onChange={(event) => updateTimelineEntry(index, "copy", event.target.value)}
+                placeholder="Description"
+                rows={3}
+                value={entry.copy || ""}
+              />
+              <button
+                className="admin-secondary-button"
+                type="button"
+                onClick={() => setForm((current) => ({
+                  ...current,
+                  timeline: current.timeline.filter((_, entryIndex) => entryIndex !== index),
+                }))}
+              >
+                Supprimer
+              </button>
+            </div>
+          ))}
+          <button
+            className="admin-secondary-button"
+            type="button"
+            onClick={() => setForm((current) => ({
+              ...current,
+              timeline: [...(current.timeline || []), { time: "", title: "", copy: "" }],
+            }))}
+          >
+            Ajouter une actualisation
+          </button>
+        </div>
         <label className="admin-form-wide">Lien facultatif (URL complète)<input maxLength={2048} onChange={(event) => setForm((current) => ({ ...current, link_url: event.target.value }))} type="url" value={form.link_url} /></label>
         <label className="admin-form-wide">Texte du lien<input maxLength={50} onChange={(event) => setForm((current) => ({ ...current, link_label: event.target.value }))} value={form.link_label} /></label>
         <label className="admin-toggle-field admin-form-wide">
