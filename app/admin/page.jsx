@@ -1339,19 +1339,18 @@ function LiveUpdateEditor({ liveUpdate, onSave, busy, error }) {
     }));
   };
 
-  const insertTimelineBold = (index) => {
+  const insertTimelineFormatting = (index, marker) => {
     const textarea = timelineCopyRefs.current[index];
     if (!textarea) return;
 
     const copy = form.timeline[index]?.copy || "";
     const { selectionStart, selectionEnd } = textarea;
     const selected = copy.slice(selectionStart, selectionEnd) || "texte";
-    const prefix = "**";
-    const updatedCopy = `${copy.slice(0, selectionStart)}${prefix}${selected}${prefix}${copy.slice(selectionEnd)}`;
+    const updatedCopy = `${copy.slice(0, selectionStart)}${marker}${selected}${marker}${copy.slice(selectionEnd)}`;
     updateTimelineEntry(index, "copy", updatedCopy);
     requestAnimationFrame(() => {
       textarea.focus();
-      textarea.setSelectionRange(selectionStart + prefix.length, selectionStart + prefix.length + selected.length);
+      textarea.setSelectionRange(selectionStart + marker.length, selectionStart + marker.length + selected.length);
     });
   };
 
@@ -1468,10 +1467,13 @@ function LiveUpdateEditor({ liveUpdate, onSave, busy, error }) {
                   value={entry.copy || ""}
                 />
                 <div className="admin-live-copy-tools">
-                  <button className="admin-secondary-button" onClick={() => insertTimelineBold(index)} type="button">
+                  <button className="admin-secondary-button" onClick={() => insertTimelineFormatting(index, "**")} type="button">
                     <Bold size={15} /> Gras
                   </button>
-                  <span>Sélectionnez un passage avant de cliquer pour le mettre en gras.</span>
+                  <button className="admin-secondary-button" onClick={() => insertTimelineFormatting(index, "*")} type="button">
+                    <Italic size={15} /> Italique
+                  </button>
+                  <span>Sélectionnez un passage avant de le mettre en forme.</span>
                 </div>
                 <label className="admin-live-color">
                   Couleur du titre
