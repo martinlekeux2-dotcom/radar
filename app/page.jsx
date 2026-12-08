@@ -88,15 +88,6 @@ function formatArticleTime(value) {
   return new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium", timeZone: "Europe/Paris" }).format(new Date(value));
 }
 
-function formatLiveTime(value) {
-  if (!value) return "À l’instant";
-  return new Intl.DateTimeFormat("fr-FR", {
-    hour: "2-digit",
-    minute: "2-digit",
-    timeZone: "Europe/Paris",
-  }).format(new Date(value));
-}
-
 function SectionHeading({ kicker, title, href = "#en-direct", linkLabel = "Tout voir" }) {
   return (
     <div className="section-heading mb-7 flex items-end justify-between gap-4 border-b border-line pb-4">
@@ -125,7 +116,6 @@ export default async function Home({ searchParams }) {
     getDailyFact(),
     getPublishedLiveUpdate(),
   ]);
-  const liveUpdateTimestamp = liveUpdate?.featured_article_published_at || liveUpdate?.updated_at;
   const articleSource = databaseArticles ?? articles;
   const latestArticles = databaseArticles === null
     ? articleSource
@@ -204,10 +194,8 @@ export default async function Home({ searchParams }) {
           <div className="briefing-strip">
             <div className="briefing-grid">
               <article className="briefing-card live-briefing-card">
-                <p className="live-card-status"><span className="live-radar-icon" aria-hidden="true"><span /></span> LIVE terminé</p>
                 {liveUpdate ? (
                   <>
-                    <p className="live-card-time">Dernière mise à jour : {formatLiveTime(liveUpdateTimestamp)}</p>
                     <h1 className="briefing-card-title">{liveUpdate.title}</h1>
                     <p className="briefing-card-copy">{renderInlineMarkdown(liveUpdate.copy)}</p>
                     <Link className="live-card-button" href="/direct">

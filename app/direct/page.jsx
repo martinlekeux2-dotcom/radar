@@ -151,9 +151,9 @@ export default async function DirectPage() {
       <Link className="direct-back" href="/"><ArrowLeft size={16} /> Retour à l’accueil</Link>
       <header className="direct-header">
         <div className="direct-header-copy">
-          <div className="direct-status">
+          <div className="direct-status is-ended">
             <span className="live-radar-icon" aria-hidden="true"><span /></span>
-            <span>LIVE EN COURS</span>
+            <span>LIVE terminé</span>
           </div>
           <time className="direct-time" dateTime={liveUpdateTimestamp}>
             Dernière mise à jour : {formatLiveTime(liveUpdateTimestamp)}

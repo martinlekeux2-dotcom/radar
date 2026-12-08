@@ -740,6 +740,10 @@ a {
   border-color: rgb(255 255 255 / 70%);
 }
 
+.direct-status.is-ended .live-radar-icon::before {
+  animation: none;
+}
+
 .direct-time {
   display: block;
   margin-top: 18px;
