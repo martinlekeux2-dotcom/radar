@@ -1378,7 +1378,7 @@ function LiveQuestionsAdmin() {
           {loading ? "Chargement…" : "Actualiser"}
         </button>
       </div>
-      <p className="admin-muted">Les questions restent privées jusqu’à la publication de votre réponse. Répondre les affiche comme une actualisation sur la page LIVE.</p>
+      <p className="admin-muted">Les questions restent privées jusqu’à la publication de votre réponse. Une réponse publiée s’insère dans le fil du LIVE à l’heure de publication, parmi les autres actualisations.</p>
       {error && <p className="admin-alert" role="alert">{error}</p>}
       {notice && <p className="admin-notice" role="status">{notice}</p>}
       {loading ? <p className="admin-muted">Chargement des questions…</p> : questions.length ? (

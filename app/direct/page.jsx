@@ -10,24 +10,56 @@ function formatLiveTime(value) {
   return new Intl.DateTimeFormat("fr-FR", {
     hour: "2-digit",
     minute: "2-digit",
+    hourCycle: "h23",
     timeZone: "Europe/Paris",
   }).format(new Date(value));
 }
 
-function LiveQuestionEvents({ questions }) {
-  return questions.map((question) => (
-    <article className="direct-event direct-question-event" key={question.id}>
-      <div className="direct-event-meta">
-        <time className="direct-event-time" dateTime={question.answered_at}>{formatLiveTime(question.answered_at)}</time>
-      </div>
-      <div className="direct-event-content">
-        <h2>Question d’un lecteur</h2>
-        <p>{question.question}</p>
-        <p className="direct-question-answer-label">Réponse de la rédaction</p>
-        <p>{renderInlineMarkdown(question.answer)}</p>
-      </div>
-    </article>
-  ));
+function getLiveEventMinutes(event) {
+  const time = event.type === "question" ? formatLiveTime(event.question.answered_at) : event.entry.time;
+  const match = typeof time === "string" ? time.match(/^([01]\d|2[0-3]):([0-5]\d)$/) : null;
+  return match ? Number(match[1]) * 60 + Number(match[2]) : -1;
+}
+
+function getLiveEvents(timeline, questions) {
+  return [
+    ...timeline.map((entry, index) => ({ type: "update", entry, key: `update-${index}` })),
+    ...questions.map((question) => ({ type: "question", question, key: `question-${question.id}` })),
+  ].sort((a, b) => getLiveEventMinutes(a) - getLiveEventMinutes(b));
+}
+
+function LiveFeedEvents({ events }) {
+  return events.map((event) => {
+    if (event.type === "question") {
+      const { question } = event;
+      return (
+        <article className="direct-event direct-question-event" key={event.key}>
+          <div className="direct-event-meta">
+            <time className="direct-event-time" dateTime={question.answered_at}>{formatLiveTime(question.answered_at)}</time>
+          </div>
+          <div className="direct-event-content">
+            <h2>Question d’un lecteur</h2>
+            <p>{question.question}</p>
+            <p className="direct-question-answer-label">Réponse de la rédaction</p>
+            <p>{renderInlineMarkdown(question.answer)}</p>
+          </div>
+        </article>
+      );
+    }
+
+    const { entry } = event;
+    return (
+      <article className="direct-event" key={event.key}>
+        <div className="direct-event-meta">
+          <time className="direct-event-time" dateTime={entry.time}>{entry.time}</time>
+        </div>
+        <div className="direct-event-content">
+          {entry.title && <h2 style={{ color: normalizeLiveTitleColor(entry.color) }}>{entry.title}</h2>}
+          {entry.copy && <p>{renderInlineMarkdown(entry.copy)}</p>}
+        </div>
+      </article>
+    );
+  });
 }
 
 export const metadata = {
@@ -40,8 +72,9 @@ export default async function DirectPage() {
     getPublishedLiveQuestions(),
   ]);
   const liveUpdateTimestamp = liveUpdate?.featured_article_published_at || liveUpdate?.updated_at;
-  const timeline = Array.isArray(liveUpdate?.timeline) ? [...liveUpdate.timeline].reverse() : [];
+  const timeline = Array.isArray(liveUpdate?.timeline) ? liveUpdate.timeline : [];
   const liveQuestions = liveQuestionResult;
+  const liveEvents = getLiveEvents(timeline, liveQuestions);
 
   if (!liveUpdate) {
     return (
@@ -50,10 +83,10 @@ export default async function DirectPage() {
         <h1>LIVE</h1>
         <p>Aucun live n’est actuellement publié.</p>
         <LiveQuestionForm />
-        {liveQuestions.length > 0 && (
+        {liveEvents.length > 0 && (
           <section className="direct-timeline" aria-label="Questions répondues">
             <h2 className="direct-timeline-title">Le fil du LIVE</h2>
-            <LiveQuestionEvents questions={liveQuestions} />
+            <LiveFeedEvents events={liveEvents} />
           </section>
         )}
       </main>
@@ -88,18 +121,8 @@ export default async function DirectPage() {
       <LiveQuestionForm />
       <section className="direct-timeline" aria-label="Déroulé du direct">
         <h2 className="direct-timeline-title">Le fil du LIVE</h2>
-        <LiveQuestionEvents questions={liveQuestions} />
-        {timeline.length ? timeline.map((entry, index) => (
-          <article className="direct-event" key={`${entry.time}-${index}`}>
-            <div className="direct-event-meta">
-              <time className="direct-event-time" dateTime={entry.time}>{entry.time}</time>
-            </div>
-            <div className="direct-event-content">
-              {entry.title && <h2 style={{ color: normalizeLiveTitleColor(entry.color) }}>{entry.title}</h2>}
-              {entry.copy && <p>{renderInlineMarkdown(entry.copy)}</p>}
-            </div>
-          </article>
-        )) : !liveQuestions.length ? (
+        <LiveFeedEvents events={liveEvents} />
+        {!liveEvents.length ? (
           <p className="direct-empty">
             {liveUpdate.timeline_available === false
               ? "Le déroulé des actualisations n’est pas encore disponible."
