@@ -196,6 +196,7 @@ export default async function Home({ searchParams }) {
               <article className="briefing-card live-briefing-card">
                 {liveUpdate ? (
                   <>
+                    <p className="live-card-status">LIVE terminé</p>
                     <h1 className="briefing-card-title">{liveUpdate.title}</h1>
                     <p className="briefing-card-copy">{renderInlineMarkdown(liveUpdate.copy)}</p>
                     <Link className="live-card-button" href="/direct">
