@@ -1318,6 +1318,7 @@ function normalizeLiveUpdateForm(liveUpdate) {
 
 function LiveUpdateEditor({ liveUpdate, onSave, busy, error }) {
   const [form, setForm] = useState(() => normalizeLiveUpdateForm(liveUpdate));
+  const timelineCopyRefs = useRef([]);
 
   useEffect(() => {
     setForm(normalizeLiveUpdateForm(liveUpdate));
@@ -1330,6 +1331,22 @@ function LiveUpdateEditor({ liveUpdate, onSave, busy, error }) {
         entryIndex === index ? { ...entry, [field]: value } : entry,
       ),
     }));
+  };
+
+  const insertTimelineBold = (index) => {
+    const textarea = timelineCopyRefs.current[index];
+    if (!textarea) return;
+
+    const copy = form.timeline[index]?.copy || "";
+    const { selectionStart, selectionEnd } = textarea;
+    const selected = copy.slice(selectionStart, selectionEnd) || "texte";
+    const prefix = "**";
+    const updatedCopy = `${copy.slice(0, selectionStart)}${prefix}${selected}${prefix}${copy.slice(selectionEnd)}`;
+    updateTimelineEntry(index, "copy", updatedCopy);
+    requestAnimationFrame(() => {
+      textarea.focus();
+      textarea.setSelectionRange(selectionStart + prefix.length, selectionStart + prefix.length + selected.length);
+    });
   };
 
   return (
@@ -1390,12 +1407,18 @@ function LiveUpdateEditor({ liveUpdate, onSave, busy, error }) {
                 />
                 <textarea
                   aria-label={`Texte de l’événement ${index + 1}`}
-                  maxLength={600}
                   onChange={(event) => updateTimelineEntry(index, "copy", event.target.value)}
                   placeholder="Description"
+                  ref={(element) => { timelineCopyRefs.current[index] = element; }}
                   rows={3}
                   value={entry.copy || ""}
                 />
+                <div className="admin-live-copy-tools">
+                  <button className="admin-secondary-button" onClick={() => insertTimelineBold(index)} type="button">
+                    <Bold size={15} /> Gras
+                  </button>
+                  <span>Sélectionnez un passage avant de cliquer pour le mettre en gras.</span>
+                </div>
                 <label className="admin-live-color">
                   Couleur du titre
                   <select

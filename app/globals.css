@@ -829,6 +829,8 @@ a {
   color: #171717;
   font-size: 16px;
   line-height: 1.75;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
 }
 
 .direct-empty {
@@ -915,6 +917,18 @@ a {
 
 .admin-live-entry-fields textarea {
   grid-column: 1 / -1;
+}
+
+.admin-live-copy-tools {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: 10px;
+}
+
+.admin-live-copy-tools span {
+  color: #77766f;
+  font-size: 11px;
 }
 
 .admin-live-color {

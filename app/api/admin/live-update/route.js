@@ -29,7 +29,7 @@ function validateLiveUpdate(body) {
   const timeline = timelineEntries.map((entry) => ({
     time: typeof entry.time === "string" ? entry.time.trim().slice(0, 5) : "",
     title: typeof entry.title === "string" ? entry.title.trim().slice(0, 120) : "",
-    copy: typeof entry.copy === "string" ? entry.copy.trim().slice(0, 600) : "",
+    copy: typeof entry.copy === "string" ? entry.copy.trim() : "",
     color: normalizeLiveTitleColor(entry.color),
   })).filter((entry) => entry.time && (entry.title || entry.copy));
 

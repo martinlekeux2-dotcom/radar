@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
+import { renderInlineMarkdown } from "../components/article-content";
 import { getPublishedLiveUpdate } from "../../src/lib/public-content";
 import { normalizeLiveTitleColor } from "../../src/lib/live-config";
 
@@ -64,7 +65,7 @@ export default async function DirectPage() {
             </div>
             <div className="direct-event-content">
               {entry.title && <h2 style={{ color: normalizeLiveTitleColor(entry.color) }}>{entry.title}</h2>}
-              {entry.copy && <p>{entry.copy}</p>}
+              {entry.copy && <p>{renderInlineMarkdown(entry.copy)}</p>}
             </div>
           </article>
         )) : (
