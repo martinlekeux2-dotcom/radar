@@ -5,18 +5,16 @@ import { isHttpUrl } from "../../../../src/lib/content-config";
 const emptyLiveUpdate = {
   title: "",
   copy: "",
-  link_url: "",
-  link_label: "Suivre le live",
+  cover_image_url: null,
+  cover_image_caption: null,
   timeline: [],
-  is_published: false,
 };
 
 function validateLiveUpdate(body) {
   const title = typeof body.title === "string" ? body.title.trim() : "";
   const copy = typeof body.copy === "string" ? body.copy.trim() : "";
-  const linkUrl = typeof body.link_url === "string" ? body.link_url.trim() : "";
-  const linkLabel = typeof body.link_label === "string" ? body.link_label.trim() : "";
-  const isPublished = body.is_published;
+  const coverImageUrl = typeof body.cover_image_url === "string" ? body.cover_image_url.trim() : "";
+  const coverImageCaption = typeof body.cover_image_caption === "string" ? body.cover_image_caption.trim() : "";
   const timelineEntries = Array.isArray(body.timeline) ? body.timeline.slice(0, 30) : [];
   if (timelineEntries.some((entry) => !entry || typeof entry !== "object")) {
     return { error: "Une actualisation du LIVE n’est pas valide." };
@@ -34,17 +32,14 @@ function validateLiveUpdate(body) {
     color: entry.color || "#171717",
   })).filter((entry) => entry.time && (entry.title || entry.copy));
 
-  if (typeof isPublished !== "boolean") {
-    return { error: "Le choix de publication de l’information « En direct » n’est pas valide." };
-  }
-  if (isPublished && (!title || !copy)) {
+  if (!title || !copy) {
     return { error: "Un titre et un texte sont nécessaires pour publier l’information « En direct »." };
   }
-  if (title.length > 120 || copy.length > 600 || linkUrl.length > 2048 || linkLabel.length > 50) {
+  if (title.length > 120 || copy.length > 600 || coverImageUrl.length > 2048 || coverImageCaption.length > 300) {
     return { error: "L’information « En direct » dépasse la longueur autorisée." };
   }
-  if (linkUrl && !isHttpUrl(linkUrl)) {
-    return { error: "Le lien doit utiliser une URL HTTP ou HTTPS valide." };
+  if (coverImageUrl && !isHttpUrl(coverImageUrl)) {
+    return { error: "La photo du LIVE doit utiliser une URL HTTP ou HTTPS valide." };
   }
 
   return {
@@ -52,10 +47,10 @@ function validateLiveUpdate(body) {
       id: 1,
       title,
       copy,
-      link_url: linkUrl || null,
-      link_label: linkLabel || "Suivre le live",
+      cover_image_url: coverImageUrl || null,
+      cover_image_caption: coverImageCaption || null,
       timeline,
-      is_published: isPublished,
+      is_published: true,
       updated_at: new Date().toISOString(),
     },
   };
@@ -64,17 +59,30 @@ function validateLiveUpdate(body) {
 export async function GET(request) {
   return withAdmin(request, async ({ db }) => {
     let timelineAvailable = true;
+    let coverImageAvailable = true;
+    let columns = ["title", "copy", "cover_image_url", "cover_image_caption", "timeline"];
     let { data, error } = await db
       .from("live_update")
-      .select("title, copy, link_url, link_label, timeline, is_published")
+      .select(columns.join(", "))
       .eq("id", 1)
       .maybeSingle();
 
-    if (error?.message?.includes("timeline")) {
-      timelineAvailable = false;
+    if (error?.message?.includes("cover_image_url") || error?.message?.includes("cover_image_caption")) {
+      coverImageAvailable = false;
+      columns = columns.filter((column) => column !== "cover_image_url" && column !== "cover_image_caption");
       ({ data, error } = await db
         .from("live_update")
-        .select("title, copy, link_url, link_label, is_published")
+        .select(columns.join(", "))
+        .eq("id", 1)
+        .maybeSingle());
+    }
+
+    if (error?.message?.includes("timeline")) {
+      timelineAvailable = false;
+      columns = columns.filter((column) => column !== "timeline");
+      ({ data, error } = await db
+        .from("live_update")
+        .select(columns.join(", "))
         .eq("id", 1)
         .maybeSingle());
     }
@@ -85,7 +93,10 @@ export async function GET(request) {
     return Response.json({
       liveUpdate: {
         ...(data ?? emptyLiveUpdate),
+        cover_image_url: data?.cover_image_url ?? null,
+        cover_image_caption: data?.cover_image_caption ?? null,
         timeline: data?.timeline ?? [],
+        cover_image_available: coverImageAvailable,
         timeline_available: timelineAvailable,
       },
     });
@@ -102,8 +113,14 @@ export async function PUT(request) {
     const { data, error } = await db
       .from("live_update")
       .upsert(validated.liveUpdate)
-      .select("title, copy, link_url, link_label, timeline, is_published")
+      .select("title, copy, cover_image_url, cover_image_caption, timeline")
       .single();
+
+    if (error?.message?.includes("cover_image_url") || error?.message?.includes("cover_image_caption")) {
+      return Response.json({
+        error: "La photo du LIVE n’est pas activée : appliquez la migration supabase/migrations/20261208_live_update_cover_image.sql dans Supabase, puis réessayez.",
+      }, { status: 503 });
+    }
 
     if (error?.message?.includes("timeline")) {
       return Response.json({

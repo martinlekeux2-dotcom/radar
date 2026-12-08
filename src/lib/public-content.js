@@ -107,15 +107,26 @@ export async function getPublishedLiveUpdate() {
 
   let { data, error } = await client
     .from("live_update")
-    .select("title, copy, link_url, link_label, timeline, updated_at")
+    .select("title, copy, cover_image_url, cover_image_caption, timeline, updated_at")
     .eq("id", 1)
     .eq("is_published", true)
     .maybeSingle();
 
+  let coverImageAvailable = true;
+  if (error?.message?.includes("cover_image_url") || error?.message?.includes("cover_image_caption")) {
+    coverImageAvailable = false;
+    ({ data, error } = await client
+      .from("live_update")
+      .select("title, copy, timeline, updated_at")
+      .eq("id", 1)
+      .eq("is_published", true)
+      .maybeSingle());
+  }
+
   if (error?.message?.includes("timeline")) {
     ({ data, error } = await client
       .from("live_update")
-      .select("title, copy, link_url, link_label, updated_at")
+      .select(`title, copy${coverImageAvailable ? ", cover_image_url, cover_image_caption" : ""}, updated_at`)
       .eq("id", 1)
       .eq("is_published", true)
       .maybeSingle());
@@ -125,6 +136,11 @@ export async function getPublishedLiveUpdate() {
   }
 
   if (error) throw new Error(`Impossible de charger l’information « En direct » : ${error.message}`);
+  if (data) {
+    data.cover_image_url = data.cover_image_url ?? null;
+    data.cover_image_caption = data.cover_image_caption ?? null;
+    data.cover_image_available = coverImageAvailable;
+  }
   return data;
 }
 

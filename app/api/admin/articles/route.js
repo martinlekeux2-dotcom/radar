@@ -41,6 +41,12 @@ function validateArticle(body) {
   if (typeof syncLiveUpdate !== "boolean") {
     return { error: "Le choix de synchronisation du LIVE n’est pas valide." };
   }
+  if (syncLiveUpdate && status === "published" && !excerpt) {
+    return { error: "Un chapeau est nécessaire pour mettre cet article à la une du LIVE." };
+  }
+  if (syncLiveUpdate && status === "published" && !coverImageUrl) {
+    return { error: "Une photo de couverture est nécessaire pour mettre cet article à la une du LIVE." };
+  }
   if (menuSection && !mainMenuSections.some((section) => section.slug === menuSection)) {
     return { error: "La rubrique choisie dans le menu principal n’est pas valide." };
   }
@@ -84,12 +90,18 @@ async function syncLiveUpdateFromArticle(db, article) {
     .update({
       title: article.title,
       copy: article.excerpt || "",
+      cover_image_url: article.cover_image_url,
+      cover_image_caption: article.cover_image_caption,
+      is_published: true,
       updated_at: new Date().toISOString(),
     })
     .eq("id", 1)
     .select("id")
     .maybeSingle();
 
+  if (error?.message?.includes("cover_image_url") || error?.message?.includes("cover_image_caption")) {
+    return "appliquez la migration supabase/migrations/20261208_live_update_cover_image.sql pour activer la photo du LIVE.";
+  }
   if (error) return error.message;
   if (!data) return "aucun contenu LIVE n’existe encore.";
   return null;

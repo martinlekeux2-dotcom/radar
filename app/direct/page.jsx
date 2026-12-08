@@ -32,16 +32,27 @@ export default async function DirectPage() {
   return (
     <main className="direct-page page-shell">
       <Link className="direct-back" href="/"><ArrowLeft size={16} /> Retour à l’accueil</Link>
-      <header className="direct-header">
-        <div className="direct-status">
-          <span className="live-radar-icon" aria-hidden="true"><span /></span>
-          <span>LIVE EN COURS</span>
+      <header className={`direct-header${liveUpdate.cover_image_url ? " has-image" : ""}`}>
+        <div className="direct-header-copy">
+          <div className="direct-status">
+            <span className="live-radar-icon" aria-hidden="true"><span /></span>
+            <span>LIVE EN COURS</span>
+          </div>
+          <time className="direct-time" dateTime={liveUpdate.updated_at}>
+            Dernière mise à jour : {formatLiveTime(liveUpdate.updated_at)}
+          </time>
+          <h1>{liveUpdate.title}</h1>
+          {liveUpdate.copy && <p className="direct-intro">{liveUpdate.copy}</p>}
         </div>
-        <time className="direct-time" dateTime={liveUpdate.updated_at}>
-          Dernière mise à jour : {formatLiveTime(liveUpdate.updated_at)}
-        </time>
-        <h1>{liveUpdate.title}</h1>
-        {liveUpdate.copy && <p className="direct-intro">{liveUpdate.copy}</p>}
+        {liveUpdate.cover_image_url && (
+          <figure className="direct-cover">
+            <img
+              src={liveUpdate.cover_image_url}
+              alt={liveUpdate.cover_image_caption || liveUpdate.title}
+            />
+            {liveUpdate.cover_image_caption && <figcaption>{liveUpdate.cover_image_caption}</figcaption>}
+          </figure>
+        )}
       </header>
       <section className="direct-timeline" aria-label="Déroulé du direct">
         <h2 className="direct-timeline-title">Le fil du LIVE</h2>

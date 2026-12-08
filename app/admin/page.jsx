@@ -727,7 +727,7 @@ function ArticleEditor({ article, onClose, onSave, busy, error }) {
                 ...current,
                 sync_live_update: event.target.checked,
               }))} type="checkbox" />
-              Remplacer le titre et le chapeau du LIVE par ceux de cet article
+              Mettre cet article à la une du LIVE (titre, chapeau et photo)
             </label>
           )}
           <div className="admin-form-wide admin-excerpt-field">
@@ -1301,8 +1301,8 @@ function normalizeLiveUpdateForm(liveUpdate) {
   return {
     title: typeof record.title === "string" ? record.title : "",
     copy: typeof record.copy === "string" ? record.copy : "",
-    link_url: typeof record.link_url === "string" ? record.link_url : "",
-    link_label: typeof record.link_label === "string" ? record.link_label : "Suivre le live",
+    cover_image_url: typeof record.cover_image_url === "string" ? record.cover_image_url : "",
+    cover_image_caption: typeof record.cover_image_caption === "string" ? record.cover_image_caption : "",
     timeline: Array.isArray(record.timeline)
       ? record.timeline.filter((entry) => entry && typeof entry === "object").map((entry) => ({
           time: typeof entry.time === "string" ? entry.time : "",
@@ -1314,7 +1314,6 @@ function normalizeLiveUpdateForm(liveUpdate) {
           expanded: entry.expanded === true,
         }))
       : [],
-    is_published: record.is_published === true,
   };
 }
 
@@ -1339,7 +1338,13 @@ function LiveUpdateEditor({ liveUpdate, onSave, busy, error }) {
       <div className="admin-panel-heading">
         <div><p className="admin-eyebrow">Accueil</p><h2>Modifier l’information « En direct »</h2></div>
       </div>
-      <p className="admin-muted">Une seule information à la fois. Cochez l’option d’affichage pour la publier sur la page d’accueil. Elle remplace alors le contenu de la carte « En direct » sans modifier l’article « À la une ».</p>
+      <p className="admin-muted">La une du LIVE reprend le titre, le chapeau et la photo de l’article publié pour lequel l’option « Mettre à la une du LIVE » est cochée. Les actualisations du fil restent modifiables ici, et le LIVE est publié automatiquement.</p>
+      {liveUpdate.cover_image_available === false && (
+        <p className="admin-alert" role="alert">
+          La photo de la une du LIVE n’est pas activée dans la base de données. Appliquez la migration
+          <code> supabase/migrations/20261208_live_update_cover_image.sql</code> dans Supabase.
+        </p>
+      )}
       {liveUpdate.timeline_available === false && (
         <p className="admin-alert" role="alert">
           Le déroulé des actualisations n’est pas activé dans la base de données. Appliquez la migration
@@ -1349,6 +1354,12 @@ function LiveUpdateEditor({ liveUpdate, onSave, busy, error }) {
       <form className="admin-form-grid" onSubmit={(event) => { event.preventDefault(); onSave(form); }}>
         <label className="admin-form-wide">Titre<input maxLength={120} onChange={(event) => setForm((current) => ({ ...current, title: event.target.value }))} value={form.title} /></label>
         <label className="admin-form-wide">Introduction<textarea maxLength={600} onChange={(event) => setForm((current) => ({ ...current, copy: event.target.value }))} rows={5} value={form.copy} /></label>
+        {form.cover_image_url && (
+          <figure className="admin-live-cover-preview admin-form-wide">
+            <img src={form.cover_image_url} alt={form.cover_image_caption || form.title} />
+            {form.cover_image_caption && <figcaption>{form.cover_image_caption}</figcaption>}
+          </figure>
+        )}
         <div className="admin-form-wide">
           <p className="admin-muted">Déroulé du direct, du plus ancien au plus récent.</p>
           {(form.timeline || []).map((entry, index) => (
@@ -1419,12 +1430,6 @@ function LiveUpdateEditor({ liveUpdate, onSave, busy, error }) {
             Ajouter une actualisation
           </button>
         </div>
-        <label className="admin-form-wide">Lien facultatif (URL complète)<input maxLength={2048} onChange={(event) => setForm((current) => ({ ...current, link_url: event.target.value }))} type="url" value={form.link_url} /></label>
-        <label className="admin-form-wide">Texte du lien<input maxLength={50} onChange={(event) => setForm((current) => ({ ...current, link_label: event.target.value }))} value={form.link_label} /></label>
-        <label className="admin-toggle-field admin-form-wide">
-          <input checked={form.is_published} onChange={(event) => setForm((current) => ({ ...current, is_published: event.target.checked }))} type="checkbox" />
-          Afficher cette information dans la carte « En direct »
-        </label>
         {error && <p className="admin-alert admin-form-wide" role="alert">{error}</p>}
         <div className="admin-modal-actions admin-form-wide">
           <button className="admin-primary-button" disabled={busy} type="submit"><Save size={16} />{busy ? "Enregistrement…" : "Enregistrer"}</button>
