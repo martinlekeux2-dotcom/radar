@@ -83,6 +83,7 @@ const emptyArticle = {
   show_on_home: false,
   featured_on_home: false,
   show_as_reportage: false,
+  sync_live_update: false,
   menu_section: "",
   status: "draft",
 };
@@ -720,6 +721,15 @@ function ArticleEditor({ article, onClose, onSave, busy, error }) {
             <input checked={form.show_as_reportage ?? false} name="show_as_reportage" onChange={(event) => setForm((current) => ({ ...current, show_as_reportage: event.target.checked }))} type="checkbox" />
             Ajouter aux bulles « Reportages » de l’accueil
           </label>
+          {form.status === "published" && (
+            <label className="admin-toggle-field admin-form-wide">
+              <input checked={form.sync_live_update ?? false} name="sync_live_update" onChange={(event) => setForm((current) => ({
+                ...current,
+                sync_live_update: event.target.checked,
+              }))} type="checkbox" />
+              Remplacer le titre et le chapeau du LIVE par ceux de cet article
+            </label>
+          )}
           <div className="admin-form-wide admin-excerpt-field">
             <label htmlFor="article-excerpt">Chapeau</label>
             <textarea id="article-excerpt" name="excerpt" onChange={updateField} ref={excerptRef} rows={2} value={form.excerpt ?? ""} />
@@ -1301,6 +1311,7 @@ function normalizeLiveUpdateForm(liveUpdate) {
           color: typeof entry.color === "string" && /^#[\da-f]{6}$/i.test(entry.color)
             ? entry.color
             : "#171717",
+          expanded: entry.expanded === true,
         }))
       : [],
     is_published: record.is_published === true,
@@ -1341,56 +1352,68 @@ function LiveUpdateEditor({ liveUpdate, onSave, busy, error }) {
         <div className="admin-form-wide">
           <p className="admin-muted">Déroulé du direct, du plus ancien au plus récent.</p>
           {(form.timeline || []).map((entry, index) => (
-            <div className="admin-live-entry" key={`live-entry-${index}`}>
-              <input
-                aria-label={`Heure de l’événement ${index + 1}`}
-                maxLength={5}
-                onChange={(event) => updateTimelineEntry(index, "time", event.target.value)}
-                placeholder="10:30"
-                value={entry.time || ""}
-              />
-              <input
-                aria-label={`Titre de l’événement ${index + 1}`}
-                maxLength={120}
-                onChange={(event) => updateTimelineEntry(index, "title", event.target.value)}
-                placeholder="Titre"
-                value={entry.title || ""}
-              />
-              <textarea
-                aria-label={`Texte de l’événement ${index + 1}`}
-                maxLength={600}
-                onChange={(event) => updateTimelineEntry(index, "copy", event.target.value)}
-                placeholder="Description"
-                rows={3}
-                value={entry.copy || ""}
-              />
-              <label className="admin-live-color">
-                Couleur du texte
+            <details
+              className="admin-live-entry"
+              key={`live-entry-${index}`}
+              open={entry.expanded}
+              onToggle={(event) => updateTimelineEntry(index, "expanded", event.currentTarget.open)}
+            >
+              <summary className="admin-live-entry-summary">
+                <time>{entry.time || "--:--"}</time>
+                <strong>{entry.title || "Actualisation sans titre"}</strong>
+                <span>Modifier</span>
+              </summary>
+              <div className="admin-live-entry-fields">
                 <input
-                  aria-label={`Couleur du texte de l’événement ${index + 1}`}
-                  onChange={(event) => updateTimelineEntry(index, "color", event.target.value)}
-                  type="color"
-                  value={entry.color || "#171717"}
+                  aria-label={`Heure de l’événement ${index + 1}`}
+                  maxLength={5}
+                  onChange={(event) => updateTimelineEntry(index, "time", event.target.value)}
+                  placeholder="10:30"
+                  value={entry.time || ""}
                 />
-              </label>
-              <button
-                className="admin-secondary-button"
-                type="button"
-                onClick={() => setForm((current) => ({
-                  ...current,
-                  timeline: current.timeline.filter((_, entryIndex) => entryIndex !== index),
-                }))}
-              >
-                Supprimer
-              </button>
-            </div>
+                <input
+                  aria-label={`Titre de l’événement ${index + 1}`}
+                  maxLength={120}
+                  onChange={(event) => updateTimelineEntry(index, "title", event.target.value)}
+                  placeholder="Titre"
+                  value={entry.title || ""}
+                />
+                <textarea
+                  aria-label={`Texte de l’événement ${index + 1}`}
+                  maxLength={600}
+                  onChange={(event) => updateTimelineEntry(index, "copy", event.target.value)}
+                  placeholder="Description"
+                  rows={3}
+                  value={entry.copy || ""}
+                />
+                <label className="admin-live-color">
+                  Couleur du texte
+                  <input
+                    aria-label={`Couleur du texte de l’événement ${index + 1}`}
+                    onChange={(event) => updateTimelineEntry(index, "color", event.target.value)}
+                    type="color"
+                    value={entry.color || "#171717"}
+                  />
+                </label>
+                <button
+                  className="admin-secondary-button"
+                  type="button"
+                  onClick={() => setForm((current) => ({
+                    ...current,
+                    timeline: current.timeline.filter((_, entryIndex) => entryIndex !== index),
+                  }))}
+                >
+                  Supprimer
+                </button>
+              </div>
+            </details>
           ))}
           <button
             className="admin-secondary-button"
             type="button"
             onClick={() => setForm((current) => ({
               ...current,
-              timeline: [...(current.timeline || []), { time: "", title: "", copy: "", color: "#171717" }],
+              timeline: [...(current.timeline || []), { time: "", title: "", copy: "", color: "#171717", expanded: true }],
             }))}
           >
             Ajouter une actualisation
@@ -1777,11 +1800,17 @@ function AdminWorkspace({ session, supabase }) {
 
   async function saveArticle(article) {
     const isEditing = Boolean(article.id);
+    let result;
     const saved = await runAction(
-      () => adminRequest("articles", { method: isEditing ? "PATCH" : "POST", body: article }),
+      async () => {
+        result = await adminRequest("articles", { method: isEditing ? "PATCH" : "POST", body: article });
+      },
       isEditing ? "Article modifié." : "Article créé.",
     );
-    if (saved) setEditor(null);
+    if (saved) {
+      setEditor(null);
+      if (result.warning) setNotice(result.warning);
+    }
   }
 
   async function saveContent(kind, values) {

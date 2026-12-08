@@ -38,7 +38,7 @@ export default async function DirectPage() {
           <span>LIVE EN COURS</span>
         </div>
         <time className="direct-time" dateTime={liveUpdate.updated_at}>
-          Mis à jour à {formatLiveTime(liveUpdate.updated_at)}
+          Dernière mise à jour : {formatLiveTime(liveUpdate.updated_at)}
         </time>
         <h1>{liveUpdate.title}</h1>
         {liveUpdate.copy && <p className="direct-intro">{liveUpdate.copy}</p>}
@@ -49,7 +49,6 @@ export default async function DirectPage() {
           <article className="direct-event" key={`${entry.time}-${index}`}>
             <div className="direct-event-meta">
               <time className="direct-event-time" dateTime={entry.time}>{entry.time}</time>
-              {index === 0 && <span className="direct-event-latest">Dernière mise à jour</span>}
             </div>
             <div className="direct-event-content" style={{ color: entry.color || "#171717" }}>
               {entry.title && <h2>{entry.title}</h2>}

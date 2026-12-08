@@ -1,3 +1,4 @@
+import { revalidatePath } from "next/cache";
 import { readJson, withAdmin } from "../../../../src/lib/admin-api";
 import { isHttpUrl, mainMenuSections } from "../../../../src/lib/content-config";
 
@@ -14,6 +15,7 @@ function validateArticle(body) {
   const showOnHome = body.show_on_home === undefined ? false : body.show_on_home;
   const featuredOnHome = body.featured_on_home === undefined ? false : body.featured_on_home;
   const showAsReportage = body.show_as_reportage === undefined ? false : body.show_as_reportage;
+  const syncLiveUpdate = body.sync_live_update === undefined ? false : body.sync_live_update;
   const coverImageUrl = typeof body.cover_image_url === "string" ? body.cover_image_url.trim() : "";
   const menuSectionLabel = mainMenuSections.find((section) => section.slug === menuSection)?.label;
   const category = menuSectionLabel || (typeof body.category === "string" ? body.category.trim() : "") || "Actualité";
@@ -35,6 +37,9 @@ function validateArticle(body) {
   }
   if (typeof showAsReportage !== "boolean") {
     return { error: "Le choix d’affichage dans les bulles Reportages n’est pas valide." };
+  }
+  if (typeof syncLiveUpdate !== "boolean") {
+    return { error: "Le choix de synchronisation du LIVE n’est pas valide." };
   }
   if (menuSection && !mainMenuSections.some((section) => section.slug === menuSection)) {
     return { error: "La rubrique choisie dans le menu principal n’est pas valide." };
@@ -69,7 +74,31 @@ function validateArticle(body) {
         : null,
       updated_at: new Date().toISOString(),
     },
+    syncLiveUpdate,
   };
+}
+
+async function syncLiveUpdateFromArticle(db, article) {
+  const { data, error } = await db
+    .from("live_update")
+    .update({
+      title: article.title,
+      copy: article.excerpt || "",
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", 1)
+    .select("id")
+    .maybeSingle();
+
+  if (error) return error.message;
+  if (!data) return "aucun contenu LIVE n’existe encore.";
+  return null;
+}
+
+function revalidateArticlePages(slug) {
+  revalidatePath("/", "page");
+  revalidatePath("/direct", "page");
+  revalidatePath(`/articles/${slug}`);
 }
 
 export async function GET(request) {
@@ -111,7 +140,14 @@ export async function POST(request) {
         return Response.json({ error: `L’article a été créé, mais sa mise à la une a échoué : ${featuredError.message}` }, { status: 500 });
       }
     }
-    return Response.json({ article: data }, { status: 201 });
+    const syncWarning = validated.syncLiveUpdate && article.status === "published"
+      ? await syncLiveUpdateFromArticle(db, article)
+      : null;
+    revalidateArticlePages(article.slug);
+    return Response.json({
+      article: data,
+      ...(syncWarning ? { warning: `L’article est publié, mais la synchronisation du LIVE a échoué : ${syncWarning}` } : {}),
+    }, { status: 201 });
   });
 }
 
@@ -158,7 +194,14 @@ export async function PATCH(request) {
         return Response.json({ error: `L’article a été modifié, mais sa mise à la une a échoué : ${featuredError.message}` }, { status: 500 });
       }
     }
-    return Response.json({ article: data });
+    const syncWarning = validated.syncLiveUpdate && article.status === "published"
+      ? await syncLiveUpdateFromArticle(db, article)
+      : null;
+    revalidateArticlePages(article.slug);
+    return Response.json({
+      article: data,
+      ...(syncWarning ? { warning: `L’article est modifié, mais la synchronisation du LIVE a échoué : ${syncWarning}` } : {}),
+    });
   });
 }
 

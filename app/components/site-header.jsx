@@ -104,6 +104,7 @@ export default function SiteHeader() {
                     <Link href="/qui-sommes-nous">Qui sommes-nous ?</Link>
                     <Link href="mailto:radar@gmail.com">Contact</Link>
                     <Link href="#reseaux">Nous suivre</Link>
+                    <Link href="/admin">Espace administration</Link>
                   </div>
                 </nav>
               )}
