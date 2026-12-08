@@ -1322,7 +1322,9 @@ function normalizeLiveUpdateForm(liveUpdate) {
 
 function LiveUpdateEditor({ liveUpdate, onSave, busy, error }) {
   const [form, setForm] = useState(() => normalizeLiveUpdateForm(liveUpdate));
+  const [uploadCount, setUploadCount] = useState(0);
   const timelineCopyRefs = useRef([]);
+  const onUploadingChange = (isUploading) => setUploadCount((count) => count + (isUploading ? 1 : -1));
 
   useEffect(() => {
     setForm(normalizeLiveUpdateForm(liveUpdate));
@@ -1374,6 +1376,30 @@ function LiveUpdateEditor({ liveUpdate, onSave, busy, error }) {
       <form className="admin-form-grid" onSubmit={(event) => { event.preventDefault(); onSave(form); }}>
         <label className="admin-form-wide">Titre<input maxLength={120} onChange={(event) => setForm((current) => ({ ...current, title: event.target.value }))} value={form.title} /></label>
         <label className="admin-form-wide">Introduction<textarea maxLength={600} onChange={(event) => setForm((current) => ({ ...current, copy: event.target.value }))} rows={5} value={form.copy} /></label>
+        <p className="admin-muted admin-form-wide">La photo est affichée sur la page LIVE, pas sur la page d’accueil. Une photo d’article synchronisée avec la une du LIVE peut la remplacer.</p>
+        <label className="admin-form-wide">Photo du LIVE (URL)
+          <input
+            maxLength={2048}
+            onChange={(event) => setForm((current) => ({ ...current, cover_image_url: event.target.value }))}
+            placeholder="https://…"
+            type="url"
+            value={form.cover_image_url}
+          />
+        </label>
+        <div className="admin-form-wide">
+          <MediaUploadControl
+            kind="image"
+            onUploaded={(url) => setForm((current) => ({ ...current, cover_image_url: url }))}
+            onUploadingChange={onUploadingChange}
+          />
+        </div>
+        <label className="admin-form-wide">Légende de la photo
+          <input
+            maxLength={300}
+            onChange={(event) => setForm((current) => ({ ...current, cover_image_caption: event.target.value }))}
+            value={form.cover_image_caption}
+          />
+        </label>
         {form.cover_image_url && (
           <figure className="admin-live-cover-preview admin-form-wide">
             <img src={form.cover_image_url} alt={form.cover_image_caption || form.title} />
@@ -1474,7 +1500,7 @@ function LiveUpdateEditor({ liveUpdate, onSave, busy, error }) {
         </div>
         {error && <p className="admin-alert admin-form-wide" role="alert">{error}</p>}
         <div className="admin-modal-actions admin-form-wide">
-          <button className="admin-primary-button" disabled={busy} type="submit"><Save size={16} />{busy ? "Enregistrement…" : "Enregistrer"}</button>
+          <button className="admin-primary-button" disabled={busy || uploadCount > 0} type="submit"><Save size={16} />{busy ? "Enregistrement…" : uploadCount > 0 ? "Envoi de la photo…" : "Enregistrer"}</button>
         </div>
       </form>
     </section>
