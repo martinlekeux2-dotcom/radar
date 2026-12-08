@@ -763,6 +763,9 @@ a {
   gap: 24px;
   max-width: 840px;
   margin: 24px auto 0;
+  text-align: left;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
   border: 1px solid #e8e5de;
   border-radius: 18px;
   background: #fff;
@@ -805,8 +808,11 @@ a {
 }
 
 .direct-question-form textarea {
+  display: block;
   width: 100%;
   min-height: 112px;
+  -webkit-appearance: none;
+  appearance: none;
   border: 1px solid #d8d4cb;
   border-radius: 10px;
   background: #fff;
@@ -815,6 +821,11 @@ a {
   font-size: 14px;
   line-height: 1.55;
   resize: vertical;
+}
+
+.direct-question-form textarea::placeholder {
+  color: #77766f;
+  opacity: 1;
 }
 
 .direct-question-form textarea:focus {
@@ -829,6 +840,8 @@ a {
   align-items: center;
   justify-content: center;
   gap: 8px;
+  -webkit-appearance: none;
+  appearance: none;
   border: 0;
   border-radius: 9999px;
   background: #a71924;
