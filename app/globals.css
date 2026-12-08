@@ -637,6 +637,9 @@ a {
 .direct-page {
   max-width: 920px;
   padding-block: 34px 88px;
+}
+
+.direct-page p {
   text-align: justify;
 }
 
