@@ -105,31 +105,37 @@ export async function getPublishedLiveUpdate() {
   const client = getPublicClient();
   if (!client) return null;
 
-  let { data, error } = await client
-    .from("live_update")
-    .select("title, copy, cover_image_url, cover_image_caption, timeline, updated_at")
-    .eq("id", 1)
-    .eq("is_published", true)
-    .maybeSingle();
-
+  let timelineAvailable = true;
   let coverImageAvailable = true;
-  if (error?.message?.includes("cover_image_url") || error?.message?.includes("cover_image_caption")) {
-    coverImageAvailable = false;
-    ({ data, error } = await client
+  let featuredArticlePublishedAtAvailable = true;
+  const readLiveUpdate = () => {
+    const columns = ["title", "copy"];
+    if (coverImageAvailable) columns.push("cover_image_url", "cover_image_caption");
+    if (featuredArticlePublishedAtAvailable) columns.push("featured_article_published_at");
+    if (timelineAvailable) columns.push("timeline");
+    columns.push("updated_at");
+    return client
       .from("live_update")
-      .select("title, copy, timeline, updated_at")
+      .select(columns.join(", "))
       .eq("id", 1)
       .eq("is_published", true)
-      .maybeSingle());
+      .maybeSingle();
+  };
+  let { data, error } = await readLiveUpdate();
+
+  if (error?.message?.includes("cover_image_url") || error?.message?.includes("cover_image_caption")) {
+    coverImageAvailable = false;
+    ({ data, error } = await readLiveUpdate());
+  }
+
+  if (error?.message?.includes("featured_article_published_at")) {
+    featuredArticlePublishedAtAvailable = false;
+    ({ data, error } = await readLiveUpdate());
   }
 
   if (error?.message?.includes("timeline")) {
-    ({ data, error } = await client
-      .from("live_update")
-      .select(`title, copy${coverImageAvailable ? ", cover_image_url, cover_image_caption" : ""}, updated_at`)
-      .eq("id", 1)
-      .eq("is_published", true)
-      .maybeSingle());
+    timelineAvailable = false;
+    ({ data, error } = await readLiveUpdate());
     if (!error && data) {
       data = { ...data, timeline: [], timeline_available: false };
     }
@@ -142,6 +148,8 @@ export async function getPublishedLiveUpdate() {
       cover_image_url: data.cover_image_url ?? null,
       cover_image_caption: data.cover_image_caption ?? null,
       cover_image_available: coverImageAvailable,
+      featured_article_published_at: data.featured_article_published_at ?? null,
+      featured_article_published_at_available: featuredArticlePublishedAtAvailable,
       timeline: Array.isArray(data.timeline)
         ? data.timeline.filter((entry) => (
             entry

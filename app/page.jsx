@@ -125,6 +125,7 @@ export default async function Home({ searchParams }) {
     getDailyFact(),
     getPublishedLiveUpdate(),
   ]);
+  const liveUpdateTimestamp = liveUpdate?.featured_article_published_at || liveUpdate?.updated_at;
   const articleSource = databaseArticles ?? articles;
   const latestArticles = databaseArticles === null
     ? articleSource
@@ -206,7 +207,7 @@ export default async function Home({ searchParams }) {
                 <p className="live-card-status"><span className="live-radar-icon" aria-hidden="true"><span /></span> LIVE</p>
                 {liveUpdate ? (
                   <>
-                    <p className="live-card-time">Dernière mise à jour : {formatLiveTime(liveUpdate.updated_at)}</p>
+                    <p className="live-card-time">Dernière mise à jour : {formatLiveTime(liveUpdateTimestamp)}</p>
                     <h1 className="briefing-card-title">{liveUpdate.title}</h1>
                     <p className="briefing-card-copy">{renderInlineMarkdown(liveUpdate.copy)}</p>
                     <Link className="live-card-button" href="/direct">

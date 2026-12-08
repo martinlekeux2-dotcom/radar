@@ -1366,6 +1366,12 @@ function LiveUpdateEditor({ liveUpdate, onSave, busy, error }) {
           <code> supabase/migrations/20261208_live_update_cover_image.sql</code> dans Supabase.
         </p>
       )}
+      {liveUpdate.featured_article_published_at_available === false && (
+        <p className="admin-alert" role="alert">
+          L’heure de la dernière mise à la une n’est pas activée. Appliquez la migration
+          <code> supabase/migrations/20261208_live_update_featured_article_published_at.sql</code> dans Supabase.
+        </p>
+      )}
       {liveUpdate.timeline_available === false && (
         <p className="admin-alert" role="alert">
           Le déroulé des actualisations n’est pas activé dans la base de données. Appliquez la migration

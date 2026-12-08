@@ -92,6 +92,7 @@ async function syncLiveUpdateFromArticle(db, article) {
       copy: article.excerpt || "",
       cover_image_url: article.cover_image_url,
       cover_image_caption: article.cover_image_caption,
+      featured_article_published_at: article.published_at,
       is_published: true,
       updated_at: new Date().toISOString(),
     })
@@ -101,6 +102,9 @@ async function syncLiveUpdateFromArticle(db, article) {
 
   if (error?.message?.includes("cover_image_url") || error?.message?.includes("cover_image_caption")) {
     return "appliquez la migration supabase/migrations/20261208_live_update_cover_image.sql pour activer la photo du LIVE.";
+  }
+  if (error?.message?.includes("featured_article_published_at")) {
+    return "appliquez la migration supabase/migrations/20261208_live_update_featured_article_published_at.sql pour enregistrer l’heure de publication de la une du LIVE.";
   }
   if (error) return error.message;
   if (!data) return "aucun contenu LIVE n’existe encore.";

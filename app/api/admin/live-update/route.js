@@ -8,6 +8,7 @@ const emptyLiveUpdate = {
   copy: "",
   cover_image_url: null,
   cover_image_caption: null,
+  featured_article_published_at: null,
   timeline: [],
 };
 
@@ -74,7 +75,8 @@ export async function GET(request) {
   return withAdmin(request, async ({ db }) => {
     let timelineAvailable = true;
     let coverImageAvailable = true;
-    let columns = ["title", "copy", "cover_image_url", "cover_image_caption", "timeline"];
+    let featuredArticlePublishedAtAvailable = true;
+    let columns = ["title", "copy", "cover_image_url", "cover_image_caption", "featured_article_published_at", "timeline"];
     let { data, error } = await db
       .from("live_update")
       .select(columns.join(", "))
@@ -84,6 +86,16 @@ export async function GET(request) {
     if (error?.message?.includes("cover_image_url") || error?.message?.includes("cover_image_caption")) {
       coverImageAvailable = false;
       columns = columns.filter((column) => column !== "cover_image_url" && column !== "cover_image_caption");
+      ({ data, error } = await db
+        .from("live_update")
+        .select(columns.join(", "))
+        .eq("id", 1)
+        .maybeSingle());
+    }
+
+    if (error?.message?.includes("featured_article_published_at")) {
+      featuredArticlePublishedAtAvailable = false;
+      columns = columns.filter((column) => column !== "featured_article_published_at");
       ({ data, error } = await db
         .from("live_update")
         .select(columns.join(", "))
@@ -109,8 +121,10 @@ export async function GET(request) {
         ...(data ?? emptyLiveUpdate),
         cover_image_url: data?.cover_image_url ?? null,
         cover_image_caption: data?.cover_image_caption ?? null,
+        featured_article_published_at: data?.featured_article_published_at ?? null,
         timeline: data?.timeline ?? [],
         cover_image_available: coverImageAvailable,
+        featured_article_published_at_available: featuredArticlePublishedAtAvailable,
         timeline_available: timelineAvailable,
       },
     });
@@ -124,10 +138,25 @@ export async function PUT(request) {
     const validated = validateLiveUpdate(body.data);
     if (validated.error) return Response.json({ error: validated.error }, { status: 400 });
 
+    const { data: currentLiveUpdate, error: currentLiveUpdateError } = await db
+      .from("live_update")
+      .select("featured_article_published_at")
+      .eq("id", 1)
+      .maybeSingle();
+    const featuredArticlePublishedAtAvailable = !currentLiveUpdateError?.message?.includes("featured_article_published_at");
+    if (currentLiveUpdateError && featuredArticlePublishedAtAvailable) {
+      return Response.json({ error: `Impossible de préserver la date de publication du LIVE : ${currentLiveUpdateError.message}` }, { status: 500 });
+    }
+    if (featuredArticlePublishedAtAvailable) {
+      validated.liveUpdate.featured_article_published_at = currentLiveUpdate?.featured_article_published_at ?? null;
+    }
+    const outputColumns = ["title", "copy", "cover_image_url", "cover_image_caption", "timeline"];
+    if (featuredArticlePublishedAtAvailable) outputColumns.push("featured_article_published_at");
+
     const { data, error } = await db
       .from("live_update")
       .upsert(validated.liveUpdate)
-      .select("title, copy, cover_image_url, cover_image_caption, timeline")
+      .select(outputColumns.join(", "))
       .single();
 
     if (error?.message?.includes("cover_image_url") || error?.message?.includes("cover_image_caption")) {
@@ -142,11 +171,22 @@ export async function PUT(request) {
       }, { status: 503 });
     }
 
+    if (error?.message?.includes("featured_article_published_at")) {
+      return Response.json({
+        error: "La date de la dernière mise à la une n’est pas activée : appliquez la migration supabase/migrations/20261208_live_update_featured_article_published_at.sql dans Supabase, puis réessayez.",
+      }, { status: 503 });
+    }
+
     if (error) {
       return Response.json({ error: `Impossible d’enregistrer l’information « En direct » : ${error.message}` }, { status: 500 });
     }
     revalidatePath("/", "page");
     revalidatePath("/direct", "page");
-    return Response.json({ liveUpdate: data });
+    return Response.json({
+      liveUpdate: {
+        ...data,
+        featured_article_published_at_available: featuredArticlePublishedAtAvailable,
+      },
+    });
   });
 }

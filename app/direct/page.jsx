@@ -19,6 +19,7 @@ export const metadata = {
 
 export default async function DirectPage() {
   const liveUpdate = await getPublishedLiveUpdate();
+  const liveUpdateTimestamp = liveUpdate?.featured_article_published_at || liveUpdate?.updated_at;
   const timeline = Array.isArray(liveUpdate?.timeline) ? [...liveUpdate.timeline].reverse() : [];
 
   if (!liveUpdate) {
@@ -40,8 +41,8 @@ export default async function DirectPage() {
             <span className="live-radar-icon" aria-hidden="true"><span /></span>
             <span>LIVE EN COURS</span>
           </div>
-          <time className="direct-time" dateTime={liveUpdate.updated_at}>
-            Dernière mise à jour : {formatLiveTime(liveUpdate.updated_at)}
+          <time className="direct-time" dateTime={liveUpdateTimestamp}>
+            Dernière mise à jour : {formatLiveTime(liveUpdateTimestamp)}
           </time>
           <h1>{liveUpdate.title}</h1>
           {liveUpdate.copy && <p className="direct-intro">{liveUpdate.copy}</p>}
