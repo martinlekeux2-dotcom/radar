@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { renderInlineMarkdown } from "../components/article-content";
-import LiveQuestionForm from "../components/live-question-form";
 import { getPublishedLiveQuestions, getPublishedLiveUpdate } from "../../src/lib/public-content";
 import { getLiveTimeMinutes, normalizeLiveQuotes, normalizeLiveTitleColor } from "../../src/lib/live-config";
 
@@ -137,7 +136,6 @@ export default async function DirectPage() {
         <Link className="direct-back" href="/"><ArrowLeft size={16} /> Retour à l’accueil</Link>
         <h1>LIVE</h1>
         <p>Aucun live n’est actuellement publié.</p>
-        <LiveQuestionForm />
         {liveEvents.length > 0 && (
           <section className="direct-timeline" aria-label="Questions répondues">
             <h2 className="direct-timeline-title">Le fil du LIVE</h2>
@@ -173,7 +171,6 @@ export default async function DirectPage() {
           )}
         </div>
       </header>
-      <LiveQuestionForm />
       <section className="direct-timeline" aria-label="Déroulé du direct">
         <h2 className="direct-timeline-title">Le fil du LIVE</h2>
         <LiveFeedEvents events={liveEvents} />

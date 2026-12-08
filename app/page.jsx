@@ -204,14 +204,14 @@ export default async function Home({ searchParams }) {
           <div className="briefing-strip">
             <div className="briefing-grid">
               <article className="briefing-card live-briefing-card">
-                <p className="live-card-status"><span className="live-radar-icon" aria-hidden="true"><span /></span> LIVE</p>
+                <p className="live-card-status"><span className="live-radar-icon" aria-hidden="true"><span /></span> LIVE terminé</p>
                 {liveUpdate ? (
                   <>
                     <p className="live-card-time">Dernière mise à jour : {formatLiveTime(liveUpdateTimestamp)}</p>
                     <h1 className="briefing-card-title">{liveUpdate.title}</h1>
                     <p className="briefing-card-copy">{renderInlineMarkdown(liveUpdate.copy)}</p>
                     <Link className="live-card-button" href="/direct">
-                      Suivre le live <ArrowRight size={15} aria-hidden="true" />
+                      Retrouvez notre live <ArrowRight size={15} aria-hidden="true" />
                     </Link>
                   </>
                 ) : featuredArticle ? (
