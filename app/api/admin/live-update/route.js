@@ -35,10 +35,19 @@ function validateLiveUpdate(body) {
   if (invalidStatusIndex !== -1) {
     return { error: `Le statut de l’actualisation ${invalidStatusIndex + 1} n’est pas valide.` };
   }
+  const invalidImageIndex = timelineEntries.findIndex((entry) => {
+    if (entry.image_url === undefined || entry.image_url === null || entry.image_url === "") return false;
+    const imageUrl = typeof entry.image_url === "string" ? entry.image_url.trim() : "";
+    return !imageUrl || imageUrl.length > 2048 || !isHttpUrl(imageUrl);
+  });
+  if (invalidImageIndex !== -1) {
+    return { error: `La photo de l’actualisation ${invalidImageIndex + 1} doit être une URL HTTP ou HTTPS valide de 2 048 caractères maximum.` };
+  }
   const timeline = timelineEntries.map((entry) => ({
     time: typeof entry.time === "string" ? entry.time.trim().slice(0, 5) : "",
     title: typeof entry.title === "string" ? entry.title.trim().slice(0, 120) : "",
     copy: typeof entry.copy === "string" ? entry.copy.trim() : "",
+    image_url: typeof entry.image_url === "string" ? entry.image_url.trim() || null : null,
     color: normalizeLiveTitleColor(entry.color),
     status: entry.status === "draft" ? "draft" : "published",
   }));

@@ -56,6 +56,16 @@ function LiveFeedEvents({ events }) {
             </div>
             <div className="direct-event-content">
               {entry.title && <h2 style={{ color: normalizeLiveTitleColor(entry.color) }}>{entry.title}</h2>}
+              {entry.image_url && (
+                <figure className="direct-event-image">
+                  <img
+                    src={entry.image_url}
+                    alt={entry.title || "Photo de l’actualisation"}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </figure>
+              )}
               {entry.copy && <p>{renderInlineMarkdown(entry.copy)}</p>}
             </div>
           </article>

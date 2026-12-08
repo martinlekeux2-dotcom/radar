@@ -1315,6 +1315,7 @@ function normalizeLiveUpdateForm(liveUpdate) {
           time: typeof entry.time === "string" ? entry.time : "",
           title: typeof entry.title === "string" ? entry.title : "",
           copy: typeof entry.copy === "string" ? entry.copy : "",
+          image_url: typeof entry.image_url === "string" ? entry.image_url : "",
           color: normalizeLiveTitleColor(entry.color),
           status: entry.status === "draft"
             || (entry.status !== undefined && entry.status !== null && entry.status !== "published")
@@ -1592,6 +1593,30 @@ function LiveUpdateEditor({ liveUpdate, onSave, busy, error }) {
                   rows={3}
                   value={entry.copy || ""}
                 />
+                <div className="admin-live-entry-image-field">
+                  <label htmlFor={`live-entry-image-${index}`}>Photo de l’actualisation
+                    <input
+                      id={`live-entry-image-${index}`}
+                      maxLength={2048}
+                      onChange={(event) => updateTimelineEntry(index, "image_url", event.target.value)}
+                      placeholder="https://…"
+                      type="url"
+                      value={entry.image_url || ""}
+                    />
+                  </label>
+                  <MediaUploadControl
+                    kind="image"
+                    onUploaded={(url) => updateTimelineEntry(index, "image_url", url)}
+                    onUploadingChange={onUploadingChange}
+                  />
+                  {entry.image_url && (
+                    <img
+                      className="admin-live-entry-image-preview"
+                      src={entry.image_url}
+                      alt={`Aperçu de la photo de l’actualisation ${displayIndex + 1}`}
+                    />
+                  )}
+                </div>
                 <div className="admin-live-copy-tools">
                   <button className="admin-secondary-button" onClick={() => insertTimelineFormatting(index, "**")} type="button">
                     <Bold size={15} /> Gras
