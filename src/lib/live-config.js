@@ -9,3 +9,8 @@ export function isLiveTitleColor(value) {
 export function normalizeLiveTitleColor(value) {
   return isLiveTitleColor(value) ? value.toLowerCase() : LIVE_TITLE_COLOR_BLACK;
 }
+
+export function getLiveTimeMinutes(value) {
+  const match = typeof value === "string" ? value.match(/^([01]\d|2[0-3]):([0-5]\d)$/) : null;
+  return match ? Number(match[1]) * 60 + Number(match[2]) : -1;
+}

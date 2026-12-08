@@ -3,7 +3,7 @@ import { ArrowLeft } from "lucide-react";
 import { renderInlineMarkdown } from "../components/article-content";
 import LiveQuestionForm from "../components/live-question-form";
 import { getPublishedLiveQuestions, getPublishedLiveUpdate } from "../../src/lib/public-content";
-import { normalizeLiveTitleColor } from "../../src/lib/live-config";
+import { getLiveTimeMinutes, normalizeLiveTitleColor } from "../../src/lib/live-config";
 
 function formatLiveTime(value) {
   if (!value) return "";
@@ -17,8 +17,7 @@ function formatLiveTime(value) {
 
 function getLiveEventMinutes(event) {
   const time = event.type === "question" ? formatLiveTime(event.question.answered_at) : event.entry.time;
-  const match = typeof time === "string" ? time.match(/^([01]\d|2[0-3]):([0-5]\d)$/) : null;
-  return match ? Number(match[1]) * 60 + Number(match[2]) : -1;
+  return getLiveTimeMinutes(time);
 }
 
 function getLiveEvents(timeline, questions) {

@@ -38,7 +38,12 @@ import {
 import { getSupabaseClient } from "../../src/lib/supabase";
 import { actuCategories, actuRegions } from "../../src/lib/actu-rss-config";
 import { mainMenuSections, quickInfoIcons, slugifyContent } from "../../src/lib/content-config";
-import { LIVE_TITLE_COLOR_BLACK, LIVE_TITLE_COLOR_RED, normalizeLiveTitleColor } from "../../src/lib/live-config";
+import {
+  LIVE_TITLE_COLOR_BLACK,
+  LIVE_TITLE_COLOR_RED,
+  getLiveTimeMinutes,
+  normalizeLiveTitleColor,
+} from "../../src/lib/live-config";
 import { Upload } from "tus-js-client";
 
 const navigation = [
@@ -1456,6 +1461,16 @@ function LiveUpdateEditor({ liveUpdate, onSave, busy, error }) {
     });
   };
 
+  const timelineEntries = form.timeline || [];
+  const timelineEntriesInDisplayOrder = timelineEntries
+    .map((entry, index) => ({ entry, index, minutes: getLiveTimeMinutes(entry.time) }))
+    .sort((a, b) => {
+      const aIsUntimedDraft = a.minutes === -1 && a.entry.status === "draft";
+      const bIsUntimedDraft = b.minutes === -1 && b.entry.status === "draft";
+      if (aIsUntimedDraft !== bIsUntimedDraft) return aIsUntimedDraft ? -1 : 1;
+      return b.minutes - a.minutes || b.index - a.index;
+    });
+
   return (
     <>
     <section className="admin-panel">
@@ -1516,8 +1531,8 @@ function LiveUpdateEditor({ liveUpdate, onSave, busy, error }) {
           </figure>
         )}
         <div className="admin-form-wide">
-          <p className="admin-muted">Déroulé du direct, du plus ancien au plus récent.</p>
-          {(form.timeline || []).map((entry, index) => (
+          <p className="admin-muted">Les actualisations les plus récentes s’affichent en premier.</p>
+          {timelineEntriesInDisplayOrder.map(({ entry, index }, displayIndex) => (
             <details
               className="admin-live-entry"
               key={`live-entry-${index}`}
@@ -1534,14 +1549,14 @@ function LiveUpdateEditor({ liveUpdate, onSave, busy, error }) {
               </summary>
               <div className="admin-live-entry-fields">
                 <input
-                  aria-label={`Heure de l’événement ${index + 1}`}
+                  aria-label={`Heure de l’événement ${displayIndex + 1}`}
                   maxLength={5}
                   onChange={(event) => updateTimelineEntry(index, "time", event.target.value)}
                   placeholder="10:30"
                   value={entry.time || ""}
                 />
                 <input
-                  aria-label={`Titre de l’événement ${index + 1}`}
+                  aria-label={`Titre de l’événement ${displayIndex + 1}`}
                   maxLength={120}
                   onChange={(event) => updateTimelineEntry(index, "title", event.target.value)}
                   placeholder="Titre"
@@ -1550,7 +1565,7 @@ function LiveUpdateEditor({ liveUpdate, onSave, busy, error }) {
                 <label className="admin-live-status">
                   Statut
                   <select
-                    aria-label={`Statut de l’événement ${index + 1}`}
+                    aria-label={`Statut de l’événement ${displayIndex + 1}`}
                     onChange={(event) => updateTimelineEntry(index, "status", event.target.value)}
                     value={entry.status}
                   >
@@ -1569,7 +1584,7 @@ function LiveUpdateEditor({ liveUpdate, onSave, busy, error }) {
                   Supprimer
                 </button>
                 <textarea
-                  aria-label={`Texte de l’événement ${index + 1}`}
+                  aria-label={`Texte de l’événement ${displayIndex + 1}`}
                   onChange={(event) => updateTimelineEntry(index, "copy", event.target.value)}
                   placeholder="Description"
                   ref={(element) => { timelineCopyRefs.current[index] = element; }}
@@ -1588,7 +1603,7 @@ function LiveUpdateEditor({ liveUpdate, onSave, busy, error }) {
                 <label className="admin-live-color">
                   Couleur du titre
                   <select
-                    aria-label={`Couleur du titre de l’événement ${index + 1}`}
+                    aria-label={`Couleur du titre de l’événement ${displayIndex + 1}`}
                     onChange={(event) => updateTimelineEntry(index, "color", event.target.value)}
                     value={entry.color || LIVE_TITLE_COLOR_BLACK}
                   >
