@@ -119,6 +119,9 @@ export async function getPublishedLiveUpdate() {
       .eq("id", 1)
       .eq("is_published", true)
       .maybeSingle());
+    if (!error && data) {
+      data = { ...data, timeline: [], timeline_available: false };
+    }
   }
 
   if (error) throw new Error(`Impossible de charger l’information « En direct » : ${error.message}`);

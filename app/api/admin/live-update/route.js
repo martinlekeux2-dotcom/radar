@@ -52,6 +52,7 @@ function validateLiveUpdate(body) {
 
 export async function GET(request) {
   return withAdmin(request, async ({ db }) => {
+    let timelineAvailable = true;
     let { data, error } = await db
       .from("live_update")
       .select("title, copy, link_url, link_label, timeline, is_published")
@@ -59,6 +60,7 @@ export async function GET(request) {
       .maybeSingle();
 
     if (error?.message?.includes("timeline")) {
+      timelineAvailable = false;
       ({ data, error } = await db
         .from("live_update")
         .select("title, copy, link_url, link_label, is_published")
@@ -69,7 +71,13 @@ export async function GET(request) {
     if (error) {
       return Response.json({ error: `Impossible de charger l’information « En direct » : ${error.message}` }, { status: 500 });
     }
-    return Response.json({ liveUpdate: data ?? emptyLiveUpdate });
+    return Response.json({
+      liveUpdate: {
+        ...(data ?? emptyLiveUpdate),
+        timeline: data?.timeline ?? [],
+        timeline_available: timelineAvailable,
+      },
+    });
   });
 }
 
@@ -80,20 +88,16 @@ export async function PUT(request) {
     const validated = validateLiveUpdate(body.data);
     if (validated.error) return Response.json({ error: validated.error }, { status: 400 });
 
-    let { data, error } = await db
+    const { data, error } = await db
       .from("live_update")
       .upsert(validated.liveUpdate)
       .select("title, copy, link_url, link_label, timeline, is_published")
       .single();
 
     if (error?.message?.includes("timeline")) {
-      const legacyLiveUpdate = { ...validated.liveUpdate };
-      delete legacyLiveUpdate.timeline;
-      ({ data, error } = await db
-        .from("live_update")
-        .upsert(legacyLiveUpdate)
-        .select("title, copy, link_url, link_label, is_published")
-        .single());
+      return Response.json({
+        error: "Les actualisations ne sont pas enregistrées : appliquez la migration supabase/migrations/20261208_live_update_timeline.sql dans Supabase, puis réessayez.",
+      }, { status: 503 });
     }
 
     if (error) {

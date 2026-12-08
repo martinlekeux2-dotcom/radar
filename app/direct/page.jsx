@@ -53,8 +53,12 @@ export default async function DirectPage() {
               {entry.copy && <p>{entry.copy}</p>}
             </div>
           </article>
-        )) : (
-          <p className="direct-empty">Les premières actualisations seront publiées ici.</p>
+        )        ) : (
+          <p className="direct-empty">
+            {liveUpdate.timeline_available === false
+              ? "Le déroulé des actualisations n’est pas encore disponible."
+              : "Les premières actualisations seront publiées ici."}
+          </p>
         )}
       </section>
     </main>

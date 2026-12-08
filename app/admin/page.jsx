@@ -1323,6 +1323,12 @@ function LiveUpdateEditor({ liveUpdate, onSave, busy, error }) {
         <div><p className="admin-eyebrow">Accueil</p><h2>Modifier l’information « En direct »</h2></div>
       </div>
       <p className="admin-muted">Une seule information à la fois. Cochez l’option d’affichage pour la publier sur la page d’accueil. Elle remplace alors le contenu de la carte « En direct » sans modifier l’article « À la une ».</p>
+      {liveUpdate.timeline_available === false && (
+        <p className="admin-alert" role="alert">
+          Le déroulé des actualisations n’est pas activé dans la base de données. Appliquez la migration
+          <code> supabase/migrations/20261208_live_update_timeline.sql</code> dans Supabase avant d’enregistrer des actualisations.
+        </p>
+      )}
       <form className="admin-form-grid" onSubmit={(event) => { event.preventDefault(); onSave(form); }}>
         <label className="admin-form-wide">Titre<input maxLength={120} onChange={(event) => setForm((current) => ({ ...current, title: event.target.value }))} value={form.title} /></label>
         <label className="admin-form-wide">Introduction<textarea maxLength={600} onChange={(event) => setForm((current) => ({ ...current, copy: event.target.value }))} rows={5} value={form.copy} /></label>
