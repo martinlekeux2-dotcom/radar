@@ -1285,27 +1285,33 @@ function DailyFactEditor({ dailyFact, onSave, busy, error }) {
   );
 }
 
+function normalizeLiveUpdateForm(liveUpdate) {
+  const record = liveUpdate && typeof liveUpdate === "object" ? liveUpdate : {};
+
+  return {
+    title: typeof record.title === "string" ? record.title : "",
+    copy: typeof record.copy === "string" ? record.copy : "",
+    link_url: typeof record.link_url === "string" ? record.link_url : "",
+    link_label: typeof record.link_label === "string" ? record.link_label : "Suivre le live",
+    timeline: Array.isArray(record.timeline)
+      ? record.timeline.filter((entry) => entry && typeof entry === "object").map((entry) => ({
+          time: typeof entry.time === "string" ? entry.time : "",
+          title: typeof entry.title === "string" ? entry.title : "",
+          copy: typeof entry.copy === "string" ? entry.copy : "",
+          color: typeof entry.color === "string" && /^#[\da-f]{6}$/i.test(entry.color)
+            ? entry.color
+            : "#171717",
+        }))
+      : [],
+    is_published: record.is_published === true,
+  };
+}
+
 function LiveUpdateEditor({ liveUpdate, onSave, busy, error }) {
-  const [form, setForm] = useState({
-    title: "",
-    copy: "",
-    link_url: "",
-    link_label: "Suivre le live",
-    timeline: [],
-    is_published: false,
-    ...liveUpdate,
-  });
+  const [form, setForm] = useState(() => normalizeLiveUpdateForm(liveUpdate));
 
   useEffect(() => {
-    setForm({
-      title: "",
-      copy: "",
-      link_url: "",
-      link_label: "Suivre le live",
-      timeline: [],
-      is_published: false,
-      ...liveUpdate,
-    });
+    setForm(normalizeLiveUpdateForm(liveUpdate));
   }, [liveUpdate]);
 
   const updateTimelineEntry = (index, field, value) => {
