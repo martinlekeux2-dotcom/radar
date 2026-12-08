@@ -25,7 +25,7 @@ function getLiveEvents(timeline, questions) {
   return [
     ...timeline.map((entry, index) => ({ type: "update", entry, key: `update-${index}` })),
     ...questions.map((question) => ({ type: "question", question, key: `question-${question.id}` })),
-  ].sort((a, b) => getLiveEventMinutes(a) - getLiveEventMinutes(b));
+  ].sort((a, b) => getLiveEventMinutes(b) - getLiveEventMinutes(a));
 }
 
 function LiveFeedEvents({ events }) {
