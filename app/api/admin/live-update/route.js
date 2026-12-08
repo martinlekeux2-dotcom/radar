@@ -43,11 +43,20 @@ function validateLiveUpdate(body) {
   if (invalidImageIndex !== -1) {
     return { error: `La photo de l’actualisation ${invalidImageIndex + 1} doit être une URL HTTP ou HTTPS valide de 2 048 caractères maximum.` };
   }
+  const invalidLinkIndex = timelineEntries.findIndex((entry) => {
+    if (entry.link_url === undefined || entry.link_url === null || entry.link_url === "") return false;
+    const linkUrl = typeof entry.link_url === "string" ? entry.link_url.trim() : "";
+    return !linkUrl || linkUrl.length > 2048 || !isHttpUrl(linkUrl);
+  });
+  if (invalidLinkIndex !== -1) {
+    return { error: `Le lien de l’actualisation ${invalidLinkIndex + 1} doit être une URL HTTP ou HTTPS valide de 2 048 caractères maximum.` };
+  }
   const timeline = timelineEntries.map((entry) => ({
     time: typeof entry.time === "string" ? entry.time.trim().slice(0, 5) : "",
     title: typeof entry.title === "string" ? entry.title.trim().slice(0, 120) : "",
     copy: typeof entry.copy === "string" ? entry.copy.trim() : "",
     image_url: typeof entry.image_url === "string" ? entry.image_url.trim() || null : null,
+    link_url: typeof entry.link_url === "string" ? entry.link_url.trim() || null : null,
     color: normalizeLiveTitleColor(entry.color),
     status: entry.status === "draft" ? "draft" : "published",
   }));

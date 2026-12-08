@@ -1034,6 +1034,25 @@ a {
   object-fit: cover;
 }
 
+.direct-event-article-link {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 16px;
+  border-radius: 9999px;
+  background: #edf5f7;
+  padding: 8px 13px;
+  color: #356a80;
+  font-size: 13px;
+  font-weight: 800;
+  text-decoration: none;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+.direct-event-article-link:hover {
+  background: #356a80;
+  color: #fff;
+}
+
 .direct-question-event .direct-question-answer-label {
   margin-top: 18px;
   color: #356a80;
@@ -1234,6 +1253,15 @@ a {
   border: 1px solid #e8e5de;
   border-radius: 10px;
   object-fit: cover;
+}
+
+.admin-live-entry-link-field {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: 7px;
+  color: #55544f;
+  font-size: 11px;
+  font-weight: 800;
 }
 
 .admin-live-copy-tools {

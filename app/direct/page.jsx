@@ -67,6 +67,11 @@ function LiveFeedEvents({ events }) {
                 </figure>
               )}
               {entry.copy && <p>{renderInlineMarkdown(entry.copy)}</p>}
+              {entry.link_url && (
+                <Link className="direct-event-article-link" href={entry.link_url}>
+                  Lire l’article
+                </Link>
+              )}
             </div>
           </article>
         );

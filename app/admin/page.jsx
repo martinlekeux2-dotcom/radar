@@ -1316,6 +1316,7 @@ function normalizeLiveUpdateForm(liveUpdate) {
           title: typeof entry.title === "string" ? entry.title : "",
           copy: typeof entry.copy === "string" ? entry.copy : "",
           image_url: typeof entry.image_url === "string" ? entry.image_url : "",
+          link_url: typeof entry.link_url === "string" ? entry.link_url : "",
           color: normalizeLiveTitleColor(entry.color),
           status: entry.status === "draft"
             || (entry.status !== undefined && entry.status !== null && entry.status !== "published")
@@ -1533,7 +1534,7 @@ function LiveUpdateEditor({ liveUpdate, onSave, busy, error }) {
           </figure>
         )}
         <div className="admin-form-wide">
-          <p className="admin-muted">Les actualisations les plus récentes s’affichent en premier. Ouvrez une actualisation pour ajouter sa photo sous le texte : importez une image ou collez une URL.</p>
+          <p className="admin-muted">Les actualisations les plus récentes s’affichent en premier. Ouvrez une actualisation pour ajouter une photo et un lien vers un article.</p>
           {timelineEntriesInDisplayOrder.map(({ entry, index }, displayIndex) => (
             <details
               className="admin-live-entry"
@@ -1547,7 +1548,7 @@ function LiveUpdateEditor({ liveUpdate, onSave, busy, error }) {
                 <span className={`admin-live-entry-status is-${entry.status}`}>
                   {entry.status === "draft" ? "Brouillon" : "Publié"}
                 </span>
-                <span className="admin-live-entry-edit">{entry.image_url ? "Modifier · remplacer la photo" : "Modifier · ajouter une photo"}</span>
+                <span className="admin-live-entry-edit">Modifier · photo et lien</span>
               </summary>
               <div className="admin-live-entry-fields">
                 <input
@@ -1617,6 +1618,17 @@ function LiveUpdateEditor({ liveUpdate, onSave, busy, error }) {
                     />
                   )}
                 </div>
+                <label className="admin-live-entry-link-field" htmlFor={`live-entry-link-${index}`}>
+                  Lien vers un article (facultatif)
+                  <input
+                    id={`live-entry-link-${index}`}
+                    maxLength={2048}
+                    onChange={(event) => updateTimelineEntry(index, "link_url", event.target.value)}
+                    placeholder="https://votre-site.fr/articles/mon-article"
+                    type="url"
+                    value={entry.link_url || ""}
+                  />
+                </label>
                 <div className="admin-live-copy-tools">
                   <button className="admin-secondary-button" onClick={() => insertTimelineFormatting(index, "**")} type="button">
                     <Bold size={15} /> Gras
