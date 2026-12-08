@@ -28,37 +28,41 @@ function getLiveEvents(timeline, questions) {
 }
 
 function LiveFeedEvents({ events }) {
-  return events.map((event) => {
-    if (event.type === "question") {
-      const { question } = event;
-      return (
-        <article className="direct-event direct-question-event" key={event.key}>
-          <div className="direct-event-meta">
-            <time className="direct-event-time" dateTime={question.answered_at}>{formatLiveTime(question.answered_at)}</time>
-          </div>
-          <div className="direct-event-content">
-            <h2>Vos interrogations</h2>
-            <p>{question.question}</p>
-            <p className="direct-question-answer-label">Réponse de la rédaction</p>
-            <p>{renderInlineMarkdown(question.answer)}</p>
-          </div>
-        </article>
-      );
-    }
+  return (
+    <div className="direct-feed">
+      {events.map((event) => {
+        if (event.type === "question") {
+          const { question } = event;
+          return (
+            <article className="direct-event direct-question-event" key={event.key}>
+              <div className="direct-event-meta">
+                <time className="direct-event-time" dateTime={question.answered_at}>{formatLiveTime(question.answered_at)}</time>
+              </div>
+              <div className="direct-event-content">
+                <h2>Vos interrogations</h2>
+                <p>{question.question}</p>
+                <p className="direct-question-answer-label">Réponse de la rédaction</p>
+                <p>{renderInlineMarkdown(question.answer)}</p>
+              </div>
+            </article>
+          );
+        }
 
-    const { entry } = event;
-    return (
-      <article className="direct-event" key={event.key}>
-        <div className="direct-event-meta">
-          <time className="direct-event-time" dateTime={entry.time}>{entry.time}</time>
-        </div>
-        <div className="direct-event-content">
-          {entry.title && <h2 style={{ color: normalizeLiveTitleColor(entry.color) }}>{entry.title}</h2>}
-          {entry.copy && <p>{renderInlineMarkdown(entry.copy)}</p>}
-        </div>
-      </article>
-    );
-  });
+        const { entry } = event;
+        return (
+          <article className="direct-event" key={event.key}>
+            <div className="direct-event-meta">
+              <time className="direct-event-time" dateTime={entry.time}>{entry.time}</time>
+            </div>
+            <div className="direct-event-content">
+              {entry.title && <h2 style={{ color: normalizeLiveTitleColor(entry.color) }}>{entry.title}</h2>}
+              {entry.copy && <p>{renderInlineMarkdown(entry.copy)}</p>}
+            </div>
+          </article>
+        );
+      })}
+    </div>
+  );
 }
 
 export const metadata = {

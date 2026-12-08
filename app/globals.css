@@ -884,7 +884,7 @@ a {
 }
 
 .direct-timeline {
-  max-width: 720px;
+  max-width: 760px;
   margin-top: 36px;
   margin-inline: auto;
 }
@@ -897,18 +897,60 @@ a {
   letter-spacing: -0.035em;
 }
 
+.direct-feed {
+  position: relative;
+  display: grid;
+  gap: 16px;
+  padding-left: 34px;
+}
+
+.direct-feed::before {
+  position: absolute;
+  top: 24px;
+  bottom: 24px;
+  left: 12px;
+  width: 2px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #356a80 0%, #d7dce0 100%);
+  content: "";
+}
+
 .direct-event {
-  margin-top: 14px;
+  position: relative;
+  margin: 0;
   border: 1px solid #e8e5de;
-  border-left: 4px solid #8f1520;
   border-radius: 16px;
   background: #fff;
   box-shadow: 0 8px 24px rgb(23 23 23 / 5%);
-  padding: clamp(18px, 3vw, 26px);
+  padding: clamp(16px, 2.5vw, 22px);
+  transition: box-shadow 180ms ease, transform 180ms ease;
+}
+
+.direct-event::before {
+  position: absolute;
+  top: 25px;
+  left: -30px;
+  width: 14px;
+  height: 14px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: #8f1520;
+  box-shadow: 0 0 0 2px rgb(143 21 32 / 22%);
+  content: "";
+}
+
+.direct-event:hover {
+  box-shadow: 0 14px 30px rgb(23 23 23 / 9%);
+  transform: translateY(-2px);
 }
 
 .direct-question-event {
-  border-left-color: #356a80;
+  border-color: rgb(53 106 128 / 24%);
+}
+
+.direct-question-event::before {
+  background: #356a80;
+  box-shadow: 0 0 0 2px rgb(53 106 128 / 22%);
 }
 
 .direct-event-meta {
@@ -925,12 +967,18 @@ a {
   align-items: center;
   margin-bottom: 0;
   border-radius: 9999px;
-  background: #f1f0ee;
-  padding: 5px 11px;
-  color: #171717;
-  font-size: 16px;
+  background: #8f1520;
+  padding: 5px 12px;
+  color: #fff;
+  font-size: 13px;
   font-weight: 900;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.04em;
+  box-shadow: 0 3px 9px rgb(143 21 32 / 18%);
+}
+
+.direct-question-event .direct-event-time {
+  background: #356a80;
+  box-shadow: 0 3px 9px rgb(53 106 128 / 18%);
 }
 
 .admin-live-cover-preview {
@@ -1345,7 +1393,23 @@ a {
   }
 
   .direct-event {
-    margin-top: 12px;
+    padding: 16px;
+  }
+
+  .direct-feed {
+    gap: 12px;
+    padding-left: 28px;
+  }
+
+  .direct-feed::before {
+    left: 9px;
+  }
+
+  .direct-event::before {
+    top: 23px;
+    left: -25px;
+    width: 12px;
+    height: 12px;
   }
 
   .admin-live-entry {
