@@ -3,7 +3,7 @@ import { ArrowLeft } from "lucide-react";
 import { renderInlineMarkdown } from "../components/article-content";
 import LiveQuestionForm from "../components/live-question-form";
 import { getPublishedLiveQuestions, getPublishedLiveUpdate } from "../../src/lib/public-content";
-import { getLiveTimeMinutes, normalizeLiveTitleColor } from "../../src/lib/live-config";
+import { getLiveTimeMinutes, normalizeLiveQuotes, normalizeLiveTitleColor } from "../../src/lib/live-config";
 
 function formatLiveTime(value) {
   if (!value) return "";
@@ -92,18 +92,18 @@ function LiveFeedEvents({ events }) {
               <time className="direct-event-time" dateTime={entry.time}>{entry.time}</time>
             </div>
             <div className="direct-event-content">
-              {entry.title && <h2 style={{ color: normalizeLiveTitleColor(entry.color) }}>{entry.title}</h2>}
+              {entry.title && <h2 style={{ color: normalizeLiveTitleColor(entry.color) }}>{normalizeLiveQuotes(entry.title)}</h2>}
               {entry.image_url && (
                 <figure className="direct-event-image">
                   <img
                     src={entry.image_url}
-                    alt={entry.title || "Photo de l’actualisation"}
+                    alt={normalizeLiveQuotes(entry.title) || "Photo de l’actualisation"}
                     loading="lazy"
                     decoding="async"
                   />
                 </figure>
               )}
-              {entry.copy && <p>{renderInlineMarkdown(entry.copy)}</p>}
+              {entry.copy && <p>{renderInlineMarkdown(normalizeLiveQuotes(entry.copy))}</p>}
               {entry.link_url && (
                 <Link className="direct-event-article-link" href={entry.link_url}>
                   Lire l’article
@@ -160,15 +160,15 @@ export default async function DirectPage() {
           <time className="direct-time" dateTime={liveUpdateTimestamp}>
             Dernière mise à jour : {formatLiveTime(liveUpdateTimestamp)}
           </time>
-          <h1>{liveUpdate.title}</h1>
-          {liveUpdate.copy && <p className="direct-intro">{liveUpdate.copy}</p>}
+          <h1>{normalizeLiveQuotes(liveUpdate.title)}</h1>
+          {liveUpdate.copy && <p className="direct-intro">{normalizeLiveQuotes(liveUpdate.copy)}</p>}
           {liveUpdate.cover_image_url && (
             <figure className="direct-cover">
               <img
                 src={liveUpdate.cover_image_url}
-                alt={liveUpdate.cover_image_caption || liveUpdate.title}
+                alt={normalizeLiveQuotes(liveUpdate.cover_image_caption || liveUpdate.title)}
               />
-              {liveUpdate.cover_image_caption && <figcaption>{liveUpdate.cover_image_caption}</figcaption>}
+              {liveUpdate.cover_image_caption && <figcaption>{normalizeLiveQuotes(liveUpdate.cover_image_caption)}</figcaption>}
             </figure>
           )}
         </div>

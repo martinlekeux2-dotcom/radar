@@ -44,6 +44,7 @@ import {
   LIVE_TITLE_COLOR_BLACK,
   LIVE_TITLE_COLOR_RED,
   getLiveTimeMinutes,
+  normalizeLiveQuotes,
   normalizeLiveTitleColor,
 } from "../../src/lib/live-config";
 import { Upload } from "tus-js-client";
@@ -1331,8 +1332,8 @@ function normalizeLiveUpdateForm(liveUpdate) {
   const timeline = Array.isArray(record.timeline)
     ? record.timeline.filter((entry) => entry && typeof entry === "object").map((entry) => ({
         time: typeof entry.time === "string" ? entry.time : "",
-        title: typeof entry.title === "string" ? entry.title : "",
-        copy: typeof entry.copy === "string" ? entry.copy : "",
+        title: normalizeLiveQuotes(entry.title),
+        copy: normalizeLiveQuotes(entry.copy),
         image_url: typeof entry.image_url === "string" ? entry.image_url : "",
         link_url: typeof entry.link_url === "string" ? entry.link_url : "",
         position: Number.isInteger(entry.position) && entry.position >= 0 ? entry.position : null,
@@ -1347,11 +1348,11 @@ function normalizeLiveUpdateForm(liveUpdate) {
   const orderedTimeline = getLiveTimelineDisplayOrder(timeline).map(({ entry }) => entry);
 
   return {
-    title: typeof record.title === "string" ? record.title : "",
-    copy: typeof record.copy === "string" ? record.copy : "",
+    title: normalizeLiveQuotes(record.title),
+    copy: normalizeLiveQuotes(record.copy),
     updated_at: typeof record.updated_at === "string" ? record.updated_at : "",
     cover_image_url: typeof record.cover_image_url === "string" ? record.cover_image_url : "",
-    cover_image_caption: typeof record.cover_image_caption === "string" ? record.cover_image_caption : "",
+    cover_image_caption: normalizeLiveQuotes(record.cover_image_caption),
     timeline: orderedTimeline.map((entry, position) => ({ ...entry, position })),
   };
 }
@@ -1472,7 +1473,9 @@ function LiveUpdateEditor({ liveUpdate, onSave, busy, error }) {
     setForm((current) => ({
       ...current,
       timeline: current.timeline.map((entry, entryIndex) =>
-        entryIndex === index ? { ...entry, [field]: value } : entry,
+        entryIndex === index
+          ? { ...entry, [field]: field === "title" || field === "copy" ? normalizeLiveQuotes(value) : value }
+          : entry,
       ),
     }));
   };
@@ -1551,8 +1554,8 @@ function LiveUpdateEditor({ liveUpdate, onSave, busy, error }) {
           });
         }}
       >
-        <label className="admin-form-wide">Titre<input maxLength={120} onChange={(event) => setForm((current) => ({ ...current, title: event.target.value }))} value={form.title} /></label>
-        <label className="admin-form-wide">Introduction<textarea maxLength={600} onChange={(event) => setForm((current) => ({ ...current, copy: event.target.value }))} rows={5} value={form.copy} /></label>
+        <label className="admin-form-wide">Titre<input maxLength={120} onChange={(event) => setForm((current) => ({ ...current, title: normalizeLiveQuotes(event.target.value) }))} value={form.title} /></label>
+        <label className="admin-form-wide">Introduction<textarea maxLength={600} onChange={(event) => setForm((current) => ({ ...current, copy: normalizeLiveQuotes(event.target.value) }))} rows={5} value={form.copy} /></label>
         <p className="admin-muted admin-form-wide">La photo est affichée sur la page LIVE, pas sur la page d’accueil. Une photo d’article synchronisée avec la une du LIVE peut la remplacer.</p>
         <label className="admin-form-wide">Photo du LIVE (URL)
           <input
@@ -1573,15 +1576,18 @@ function LiveUpdateEditor({ liveUpdate, onSave, busy, error }) {
         <label className="admin-form-wide">Légende affichée sous la photo
           <input
             maxLength={300}
-            onChange={(event) => setForm((current) => ({ ...current, cover_image_caption: event.target.value }))}
+            onChange={(event) => setForm((current) => ({
+              ...current,
+              cover_image_caption: normalizeLiveQuotes(event.target.value),
+            }))}
             placeholder="Ex. Photo : ..."
             value={form.cover_image_caption}
           />
         </label>
         {form.cover_image_url && (
           <figure className="admin-live-cover-preview admin-form-wide">
-            <img src={form.cover_image_url} alt={form.cover_image_caption || form.title} />
-            {form.cover_image_caption && <figcaption>{form.cover_image_caption}</figcaption>}
+            <img src={form.cover_image_url} alt={normalizeLiveQuotes(form.cover_image_caption || form.title)} />
+            {form.cover_image_caption && <figcaption>{normalizeLiveQuotes(form.cover_image_caption)}</figcaption>}
           </figure>
         )}
         <div className="admin-form-wide">

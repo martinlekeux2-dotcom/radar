@@ -1,7 +1,7 @@
 import { revalidatePath } from "next/cache";
 import { readJson, withAdmin } from "../../../../src/lib/admin-api";
 import { isHttpUrl } from "../../../../src/lib/content-config";
-import { isLiveTitleColor, normalizeLiveTitleColor } from "../../../../src/lib/live-config";
+import { isLiveTitleColor, normalizeLiveQuotes, normalizeLiveTitleColor } from "../../../../src/lib/live-config";
 
 const emptyLiveUpdate = {
   title: "",
@@ -14,10 +14,12 @@ const emptyLiveUpdate = {
 };
 
 function validateLiveUpdate(body) {
-  const title = typeof body.title === "string" ? body.title.trim() : "";
-  const copy = typeof body.copy === "string" ? body.copy.trim() : "";
+  const title = typeof body.title === "string" ? normalizeLiveQuotes(body.title.trim()) : "";
+  const copy = typeof body.copy === "string" ? normalizeLiveQuotes(body.copy.trim()) : "";
   const coverImageUrl = typeof body.cover_image_url === "string" ? body.cover_image_url.trim() : "";
-  const coverImageCaption = typeof body.cover_image_caption === "string" ? body.cover_image_caption.trim() : "";
+  const coverImageCaption = typeof body.cover_image_caption === "string"
+    ? normalizeLiveQuotes(body.cover_image_caption.trim())
+    : "";
   const expectedUpdatedAt = typeof body.updated_at === "string" && body.updated_at ? body.updated_at : null;
   const timelineEntries = Array.isArray(body.timeline) ? body.timeline : [];
   if (timelineEntries.some((entry) => !entry || typeof entry !== "object")) {
@@ -53,8 +55,8 @@ function validateLiveUpdate(body) {
   }
   const timeline = timelineEntries.map((entry, position) => ({
     time: typeof entry.time === "string" ? entry.time.trim().slice(0, 5) : "",
-    title: typeof entry.title === "string" ? entry.title.trim().slice(0, 120) : "",
-    copy: typeof entry.copy === "string" ? entry.copy.trim() : "",
+    title: typeof entry.title === "string" ? normalizeLiveQuotes(entry.title.trim()).slice(0, 120) : "",
+    copy: typeof entry.copy === "string" ? normalizeLiveQuotes(entry.copy.trim()) : "",
     image_url: typeof entry.image_url === "string" ? entry.image_url.trim() || null : null,
     link_url: typeof entry.link_url === "string" ? entry.link_url.trim() || null : null,
     position,
