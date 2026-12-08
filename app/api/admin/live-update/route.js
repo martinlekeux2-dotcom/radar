@@ -17,7 +17,7 @@ function validateLiveUpdate(body) {
   const copy = typeof body.copy === "string" ? body.copy.trim() : "";
   const coverImageUrl = typeof body.cover_image_url === "string" ? body.cover_image_url.trim() : "";
   const coverImageCaption = typeof body.cover_image_caption === "string" ? body.cover_image_caption.trim() : "";
-  const timelineEntries = Array.isArray(body.timeline) ? body.timeline.slice(0, 30) : [];
+  const timelineEntries = Array.isArray(body.timeline) ? body.timeline : [];
   if (timelineEntries.some((entry) => !entry || typeof entry !== "object")) {
     return { error: "Une actualisation du LIVE n’est pas valide." };
   }
