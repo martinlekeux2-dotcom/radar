@@ -33,7 +33,10 @@ function getLiveEvents(timeline, questions) {
     && new Set(timeline.map((entry) => entry.position)).size === timeline.length;
 
   if (hasSavedOrder) {
-    updates.sort((a, b) => a.position - b.position);
+    updates.sort((a, b) => {
+      const timeDifference = getLiveEventMinutes(b) - getLiveEventMinutes(a);
+      return timeDifference || a.position - b.position;
+    });
     const questionsByPosition = Array.from({ length: updates.length + 1 }, () => []);
     for (const question of questions) {
       const event = { type: "question", question, key: `question-${question.id}` };

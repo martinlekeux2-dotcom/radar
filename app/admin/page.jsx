@@ -1303,6 +1303,29 @@ function DailyFactEditor({ dailyFact, onSave, busy, error }) {
   );
 }
 
+function getLiveTimelineDisplayOrder(timeline) {
+  return timeline
+    .map((entry, index) => ({ entry, index, minutes: getLiveTimeMinutes(entry.time) }))
+    .sort((a, b) => {
+      const aIsUntimedDraft = a.minutes === -1 && a.entry.status === "draft";
+      const bIsUntimedDraft = b.minutes === -1 && b.entry.status === "draft";
+      if (aIsUntimedDraft !== bIsUntimedDraft) return aIsUntimedDraft ? -1 : 1;
+      const timeDifference = b.minutes - a.minutes;
+      if (timeDifference !== 0) return timeDifference;
+      if (Number.isInteger(a.entry.position) && Number.isInteger(b.entry.position)) {
+        return a.entry.position - b.entry.position;
+      }
+      return b.index - a.index;
+    });
+}
+
+function canMoveLiveTimelineEntry(entry, neighbor) {
+  if (!entry || !neighbor) return false;
+  const minutes = getLiveTimeMinutes(entry.time);
+  if (minutes !== getLiveTimeMinutes(neighbor.time)) return false;
+  return minutes !== -1 || entry.status === neighbor.status;
+}
+
 function normalizeLiveUpdateForm(liveUpdate) {
   const record = liveUpdate && typeof liveUpdate === "object" ? liveUpdate : {};
   const timeline = Array.isArray(record.timeline)
@@ -1321,20 +1344,7 @@ function normalizeLiveUpdateForm(liveUpdate) {
         expanded: entry.expanded === true,
       }))
     : [];
-  const hasSavedOrder = timeline.length > 0
-    && timeline.every((entry) => Number.isInteger(entry.position))
-    && new Set(timeline.map((entry) => entry.position)).size === timeline.length;
-  const orderedTimeline = hasSavedOrder
-    ? timeline.sort((a, b) => a.position - b.position)
-    : timeline
-      .map((entry, index) => ({ entry, index, minutes: getLiveTimeMinutes(entry.time) }))
-      .sort((a, b) => {
-        const aIsUntimedDraft = a.minutes === -1 && a.entry.status === "draft";
-        const bIsUntimedDraft = b.minutes === -1 && b.entry.status === "draft";
-        if (aIsUntimedDraft !== bIsUntimedDraft) return aIsUntimedDraft ? -1 : 1;
-        return b.minutes - a.minutes || b.index - a.index;
-      })
-      .map(({ entry }) => entry);
+  const orderedTimeline = getLiveTimelineDisplayOrder(timeline).map(({ entry }) => entry);
 
   return {
     title: typeof record.title === "string" ? record.title : "",
@@ -1469,13 +1479,21 @@ function LiveUpdateEditor({ liveUpdate, onSave, busy, error }) {
 
   const moveTimelineEntry = (index, offset) => {
     setForm((current) => {
-      const targetIndex = index + offset;
-      if (targetIndex < 0 || targetIndex >= current.timeline.length) return current;
-      const timeline = current.timeline.slice();
-      [timeline[index], timeline[targetIndex]] = [timeline[targetIndex], timeline[index]];
+      const displayOrder = getLiveTimelineDisplayOrder(current.timeline);
+      const displayIndex = displayOrder.findIndex((item) => item.index === index);
+      const target = displayOrder[displayIndex + offset];
+      if (!target || !canMoveLiveTimelineEntry(current.timeline[index], target.entry)) return current;
+      const currentPosition = current.timeline[index].position;
+      const targetPosition = current.timeline[target.index].position;
       return {
         ...current,
-        timeline: timeline.map((entry, position) => ({ ...entry, position })),
+        timeline: current.timeline.map((entry, entryIndex) => (
+          entryIndex === index
+            ? { ...entry, position: targetPosition }
+            : entryIndex === target.index
+              ? { ...entry, position: currentPosition }
+              : entry
+        )),
       };
     });
   };
@@ -1496,7 +1514,7 @@ function LiveUpdateEditor({ liveUpdate, onSave, busy, error }) {
   };
 
   const timelineEntries = form.timeline || [];
-  const timelineEntriesInDisplayOrder = timelineEntries.map((entry, index) => ({ entry, index }));
+  const timelineEntriesInDisplayOrder = getLiveTimelineDisplayOrder(timelineEntries);
 
   return (
     <>
@@ -1523,7 +1541,16 @@ function LiveUpdateEditor({ liveUpdate, onSave, busy, error }) {
           <code> supabase/migrations/20261208_live_update_timeline.sql</code> dans Supabase avant d’enregistrer des actualisations.
         </p>
       )}
-      <form className="admin-form-grid" onSubmit={(event) => { event.preventDefault(); onSave(form); }}>
+      <form
+        className="admin-form-grid"
+        onSubmit={(event) => {
+          event.preventDefault();
+          onSave({
+            ...form,
+            timeline: getLiveTimelineDisplayOrder(form.timeline).map(({ entry }) => entry),
+          });
+        }}
+      >
         <label className="admin-form-wide">Titre<input maxLength={120} onChange={(event) => setForm((current) => ({ ...current, title: event.target.value }))} value={form.title} /></label>
         <label className="admin-form-wide">Introduction<textarea maxLength={600} onChange={(event) => setForm((current) => ({ ...current, copy: event.target.value }))} rows={5} value={form.copy} /></label>
         <p className="admin-muted admin-form-wide">La photo est affichée sur la page LIVE, pas sur la page d’accueil. Une photo d’article synchronisée avec la une du LIVE peut la remplacer.</p>
@@ -1558,7 +1585,7 @@ function LiveUpdateEditor({ liveUpdate, onSave, busy, error }) {
           </figure>
         )}
         <div className="admin-form-wide">
-          <p className="admin-muted">Ouvrez une actualisation pour la déplacer avec les flèches ou ajouter une photo et un lien. L’ordre choisi s’affiche sur le LIVE; les questions restent placées selon leur heure.</p>
+          <p className="admin-muted">Les plus récentes restent en premier. Ouvrez une actualisation pour départager celles qui ont la même heure, ou ajouter une photo et un lien. Les questions restent placées selon leur heure.</p>
           {timelineEntriesInDisplayOrder.map(({ entry, index }, displayIndex) => (
             <details
               className="admin-live-entry"
@@ -1580,7 +1607,7 @@ function LiveUpdateEditor({ liveUpdate, onSave, busy, error }) {
                   <button
                     aria-label={`Monter l’actualisation ${displayIndex + 1}`}
                     className="admin-secondary-button"
-                    disabled={displayIndex === 0}
+                    disabled={!canMoveLiveTimelineEntry(entry, timelineEntriesInDisplayOrder[displayIndex - 1]?.entry)}
                     onClick={() => moveTimelineEntry(index, -1)}
                     type="button"
                   >
@@ -1589,7 +1616,7 @@ function LiveUpdateEditor({ liveUpdate, onSave, busy, error }) {
                   <button
                     aria-label={`Descendre l’actualisation ${displayIndex + 1}`}
                     className="admin-secondary-button"
-                    disabled={displayIndex === timelineEntriesInDisplayOrder.length - 1}
+                    disabled={!canMoveLiveTimelineEntry(entry, timelineEntriesInDisplayOrder[displayIndex + 1]?.entry)}
                     onClick={() => moveTimelineEntry(index, 1)}
                     type="button"
                   >
@@ -1626,9 +1653,7 @@ function LiveUpdateEditor({ liveUpdate, onSave, busy, error }) {
                   type="button"
                   onClick={() => setForm((current) => ({
                     ...current,
-                    timeline: current.timeline
-                      .filter((_, entryIndex) => entryIndex !== index)
-                      .map((item, position) => ({ ...item, position })),
+                    timeline: current.timeline.filter((_, entryIndex) => entryIndex !== index),
                   }))}
                 >
                   Supprimer
@@ -1705,8 +1730,11 @@ function LiveUpdateEditor({ liveUpdate, onSave, busy, error }) {
             onClick={() => setForm((current) => ({
               ...current,
               timeline: [
+                ...(current.timeline || []).map((entry, index) => ({
+                  ...entry,
+                  position: (Number.isInteger(entry.position) ? entry.position : index) + 1,
+                })),
                 { time: "", title: "", copy: "", position: 0, color: LIVE_TITLE_COLOR_BLACK, status: "draft", expanded: true },
-                ...(current.timeline || []).map((entry, index) => ({ ...entry, position: index + 1 })),
               ],
             }))}
           >
