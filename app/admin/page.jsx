@@ -1307,6 +1307,7 @@ function normalizeLiveUpdateForm(liveUpdate) {
   return {
     title: typeof record.title === "string" ? record.title : "",
     copy: typeof record.copy === "string" ? record.copy : "",
+    updated_at: typeof record.updated_at === "string" ? record.updated_at : "",
     cover_image_url: typeof record.cover_image_url === "string" ? record.cover_image_url : "",
     cover_image_caption: typeof record.cover_image_caption === "string" ? record.cover_image_caption : "",
     timeline: Array.isArray(record.timeline)

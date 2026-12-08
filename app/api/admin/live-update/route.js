@@ -6,6 +6,7 @@ import { isLiveTitleColor, normalizeLiveTitleColor } from "../../../../src/lib/l
 const emptyLiveUpdate = {
   title: "",
   copy: "",
+  updated_at: null,
   cover_image_url: null,
   cover_image_caption: null,
   featured_article_published_at: null,
@@ -17,6 +18,7 @@ function validateLiveUpdate(body) {
   const copy = typeof body.copy === "string" ? body.copy.trim() : "";
   const coverImageUrl = typeof body.cover_image_url === "string" ? body.cover_image_url.trim() : "";
   const coverImageCaption = typeof body.cover_image_caption === "string" ? body.cover_image_caption.trim() : "";
+  const expectedUpdatedAt = typeof body.updated_at === "string" && body.updated_at ? body.updated_at : null;
   const timelineEntries = Array.isArray(body.timeline) ? body.timeline : [];
   if (timelineEntries.some((entry) => !entry || typeof entry !== "object")) {
     return { error: "Une actualisation du LIVE n’est pas valide." };
@@ -58,6 +60,7 @@ function validateLiveUpdate(body) {
   }
 
   return {
+    expectedUpdatedAt,
     liveUpdate: {
       id: 1,
       title,
@@ -66,9 +69,17 @@ function validateLiveUpdate(body) {
       cover_image_caption: coverImageCaption || null,
       timeline,
       is_published: true,
-      updated_at: new Date().toISOString(),
+      updated_at: new Date(
+        Math.max(Date.now(), (Date.parse(expectedUpdatedAt) || 0) + 1),
+      ).toISOString(),
     },
   };
+}
+
+function staleLiveUpdateResponse() {
+  return Response.json({
+    error: "Le LIVE a été modifié depuis son chargement, probablement dans un autre onglet ou compte. Vos changements ne sont pas enregistrés : rechargez l’admin avant de réessayer.",
+  }, { status: 409 });
 }
 
 export async function GET(request) {
@@ -76,7 +87,7 @@ export async function GET(request) {
     let timelineAvailable = true;
     let coverImageAvailable = true;
     let featuredArticlePublishedAtAvailable = true;
-    let columns = ["title", "copy", "cover_image_url", "cover_image_caption", "featured_article_published_at", "timeline"];
+    let columns = ["title", "copy", "updated_at", "cover_image_url", "cover_image_caption", "featured_article_published_at", "timeline"];
     let { data, error } = await db
       .from("live_update")
       .select(columns.join(", "))
@@ -119,6 +130,7 @@ export async function GET(request) {
     return Response.json({
       liveUpdate: {
         ...(data ?? emptyLiveUpdate),
+        updated_at: data?.updated_at ?? null,
         cover_image_url: data?.cover_image_url ?? null,
         cover_image_caption: data?.cover_image_caption ?? null,
         featured_article_published_at: data?.featured_article_published_at ?? null,
@@ -138,26 +150,46 @@ export async function PUT(request) {
     const validated = validateLiveUpdate(body.data);
     if (validated.error) return Response.json({ error: validated.error }, { status: 400 });
 
-    const { data: currentLiveUpdate, error: currentLiveUpdateError } = await db
+    let { data: currentLiveUpdate, error: currentLiveUpdateError } = await db
       .from("live_update")
-      .select("featured_article_published_at")
+      .select("featured_article_published_at, updated_at")
       .eq("id", 1)
       .maybeSingle();
-    const featuredArticlePublishedAtAvailable = !currentLiveUpdateError?.message?.includes("featured_article_published_at");
-    if (currentLiveUpdateError && featuredArticlePublishedAtAvailable) {
+    let featuredArticlePublishedAtAvailable = true;
+    if (currentLiveUpdateError?.message?.includes("featured_article_published_at")) {
+      featuredArticlePublishedAtAvailable = false;
+      ({ data: currentLiveUpdate, error: currentLiveUpdateError } = await db
+        .from("live_update")
+        .select("updated_at")
+        .eq("id", 1)
+        .maybeSingle());
+    }
+    if (currentLiveUpdateError) {
       return Response.json({ error: `Impossible de préserver la date de publication du LIVE : ${currentLiveUpdateError.message}` }, { status: 500 });
+    }
+    if ((currentLiveUpdate?.updated_at ?? null) !== validated.expectedUpdatedAt) {
+      return staleLiveUpdateResponse();
     }
     if (featuredArticlePublishedAtAvailable) {
       validated.liveUpdate.featured_article_published_at = currentLiveUpdate?.featured_article_published_at ?? null;
     }
-    const outputColumns = ["title", "copy", "cover_image_url", "cover_image_caption", "timeline"];
+    const outputColumns = ["title", "copy", "updated_at", "cover_image_url", "cover_image_caption", "timeline"];
     if (featuredArticlePublishedAtAvailable) outputColumns.push("featured_article_published_at");
 
-    const { data, error } = await db
-      .from("live_update")
-      .upsert(validated.liveUpdate)
+    let writeQuery = db.from("live_update");
+    if (currentLiveUpdate) {
+      writeQuery = writeQuery
+        .update(validated.liveUpdate)
+        .eq("id", 1)
+        .eq("updated_at", validated.expectedUpdatedAt);
+    } else {
+      writeQuery = writeQuery.upsert(validated.liveUpdate);
+    }
+    const { data, error } = await writeQuery
       .select(outputColumns.join(", "))
-      .single();
+      .maybeSingle();
+
+    if (error?.code === "23505") return staleLiveUpdateResponse();
 
     if (error?.message?.includes("cover_image_url") || error?.message?.includes("cover_image_caption")) {
       return Response.json({
@@ -180,6 +212,7 @@ export async function PUT(request) {
     if (error) {
       return Response.json({ error: `Impossible d’enregistrer l’information « En direct » : ${error.message}` }, { status: 500 });
     }
+    if (!data) return staleLiveUpdateResponse();
     revalidatePath("/", "page");
     revalidatePath("/direct", "page");
     return Response.json({
