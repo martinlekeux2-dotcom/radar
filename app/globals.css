@@ -907,6 +907,10 @@ a {
   padding: clamp(18px, 3vw, 26px);
 }
 
+.direct-question-event {
+  border-left-color: #356a80;
+}
+
 .direct-event-meta {
   display: flex;
   align-items: center;
@@ -954,6 +958,10 @@ a {
   line-height: 1.2;
 }
 
+.direct-question-event .direct-event-content h2 {
+  color: #356a80;
+}
+
 .direct-event-content p {
   max-width: 72ch;
   margin: 10px 0 0;
@@ -966,7 +974,7 @@ a {
 
 .direct-question-event .direct-question-answer-label {
   margin-top: 18px;
-  color: #a71924;
+  color: #356a80;
   font-size: 13px;
   font-weight: 900;
 }
