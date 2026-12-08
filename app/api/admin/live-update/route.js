@@ -6,7 +6,7 @@ const emptyLiveUpdate = {
   title: "",
   copy: "",
   link_url: "",
-  link_label: "Suivre l’actualité",
+  link_label: "Suivre le live",
   timeline: [],
   is_published: false,
 };
@@ -42,7 +42,7 @@ function validateLiveUpdate(body) {
       title,
       copy,
       link_url: linkUrl || null,
-      link_label: linkLabel || "Suivre l’actualité",
+      link_label: linkLabel || "Suivre le live",
       timeline,
       is_published: isPublished,
       updated_at: new Date().toISOString(),

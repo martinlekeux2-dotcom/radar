@@ -12,7 +12,7 @@ function formatLiveTime(value) {
 }
 
 export const metadata = {
-  title: "En direct",
+  title: "LIVE",
 };
 
 export default async function DirectPage() {
@@ -23,8 +23,8 @@ export default async function DirectPage() {
     return (
       <main className="direct-page page-shell">
         <Link className="direct-back" href="/"><ArrowLeft size={16} /> Retour à l’accueil</Link>
-        <h1>En direct</h1>
-        <p>Aucun direct n’est actuellement publié.</p>
+        <h1>LIVE</h1>
+        <p>Aucun live n’est actuellement publié.</p>
       </main>
     );
   }
@@ -35,7 +35,7 @@ export default async function DirectPage() {
       <header className="direct-header">
         <div className="direct-status">
           <span className="live-radar-icon" aria-hidden="true"><span /></span>
-          <span>En direct</span>
+          <span>LIVE</span>
         </div>
         <time className="direct-time" dateTime={liveUpdate.updated_at}>
           Mis à jour à {formatLiveTime(liveUpdate.updated_at)}
@@ -44,10 +44,10 @@ export default async function DirectPage() {
         {liveUpdate.copy && <p className="direct-intro">{liveUpdate.copy}</p>}
       </header>
       <section className="direct-timeline" aria-label="Déroulé du direct">
+        <h2 className="direct-timeline-title">Le fil du LIVE</h2>
         {timeline.length ? timeline.map((entry, index) => (
           <article className="direct-event" key={`${entry.time}-${index}`}>
-            <time className="direct-event-time">{entry.time}</time>
-            <div className="direct-event-marker" aria-hidden="true" />
+            <time className="direct-event-time" dateTime={entry.time}>{entry.time}</time>
             <div className="direct-event-content">
               {entry.title && <h2>{entry.title}</h2>}
               {entry.copy && <p>{entry.copy}</p>}
