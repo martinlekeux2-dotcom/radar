@@ -11,7 +11,12 @@ export function normalizeLiveTitleColor(value) {
 }
 
 export function normalizeLiveQuotes(value) {
-  return typeof value === "string" ? value.replace(/[«»“”„‟]/g, '"') : "";
+  return typeof value === "string"
+    ? value.replace(/[«»“”„‟]/g, '"').replace(
+      /"([ \t\u00a0\u2009\u202f]*)([^"]*?)([ \t\u00a0\u2009\u202f]*)"/g,
+      (_match, _leadingSpace, content) => `"${content}"`,
+    )
+    : "";
 }
 
 export function getLiveTimeMinutes(value) {
