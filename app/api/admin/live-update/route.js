@@ -17,11 +17,22 @@ function validateLiveUpdate(body) {
   const linkUrl = typeof body.link_url === "string" ? body.link_url.trim() : "";
   const linkLabel = typeof body.link_label === "string" ? body.link_label.trim() : "";
   const isPublished = body.is_published;
-  const timeline = Array.isArray(body.timeline) ? body.timeline.slice(0, 30).map((entry) => ({
+  const timelineEntries = Array.isArray(body.timeline) ? body.timeline.slice(0, 30) : [];
+  if (timelineEntries.some((entry) => !entry || typeof entry !== "object")) {
+    return { error: "Une actualisation du LIVE n’est pas valide." };
+  }
+  const invalidColorIndex = timelineEntries.findIndex((entry) =>
+    entry.color !== undefined && !/^#[\da-f]{6}$/i.test(entry.color),
+  );
+  if (invalidColorIndex !== -1) {
+    return { error: `La couleur du texte de l’actualisation ${invalidColorIndex + 1} n’est pas valide.` };
+  }
+  const timeline = timelineEntries.map((entry) => ({
     time: typeof entry.time === "string" ? entry.time.trim().slice(0, 5) : "",
     title: typeof entry.title === "string" ? entry.title.trim().slice(0, 120) : "",
     copy: typeof entry.copy === "string" ? entry.copy.trim().slice(0, 600) : "",
-  })).filter((entry) => entry.time && (entry.title || entry.copy)) : [];
+    color: entry.color || "#171717",
+  })).filter((entry) => entry.time && (entry.title || entry.copy));
 
   if (typeof isPublished !== "boolean") {
     return { error: "Le choix de publication de l’information « En direct » n’est pas valide." };

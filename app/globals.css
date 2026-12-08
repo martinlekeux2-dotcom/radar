@@ -483,7 +483,7 @@ a {
   min-height: 270px;
   flex-direction: column;
   justify-content: center;
-  border-left: 4px solid #3e6411;
+  border-left: 4px solid #c9202e;
   border-radius: 0 16px 16px 0;
   background: rgb(255 255 255 / 46%);
   padding: 28px clamp(20px, 3vw, 38px);
@@ -494,8 +494,8 @@ a {
   align-items: center;
   gap: 8px;
   margin: 0;
-  color: #3e6411;
-  font-size: 11px;
+  color: #c9202e;
+  font-size: 20px;
   font-weight: 900;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -540,11 +540,24 @@ a {
 }
 
 .live-card-time {
-  margin: 14px 0 -2px;
-  color: #3e6411;
-  font-size: 12px;
+  margin: 16px 0 0;
+  color: #c9202e;
+  font-size: 19px;
   font-weight: 900;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.02em;
+}
+
+.live-card-status .live-radar-icon {
+  border-color: #c9202e;
+  background: rgb(201 32 46 / 10%);
+}
+
+.live-card-status .live-radar-icon::before {
+  background: #c9202e;
+}
+
+.live-card-status .live-radar-icon::after {
+  border-color: rgb(201 32 46 / 38%);
 }
 
 .live-card-button {
@@ -633,26 +646,56 @@ a {
 }
 
 .direct-header {
-  border-bottom: 1px solid #e8e5de;
-  padding-bottom: 34px;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgb(62 40 80 / 12%);
+  border-radius: 24px;
+  background:
+    radial-gradient(circle at 100% 0, rgb(174 208 131 / 35%) 0 12%, transparent 12.3%),
+    linear-gradient(135deg, rgb(226 203 246 / 66%), rgb(220 232 217 / 68%));
+  padding: clamp(24px, 5vw, 48px);
+  box-shadow: 0 16px 38px rgb(62 40 80 / 8%);
 }
 
 .direct-status {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 9px;
-  color: #3e6411;
+  border-radius: 9999px;
+  background: #c9202e;
+  padding: 8px 14px 8px 9px;
+  color: #fff;
   font-size: 12px;
   font-weight: 900;
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 
+.direct-status .live-radar-icon {
+  width: 24px;
+  height: 24px;
+  flex-basis: 24px;
+  border-color: rgb(255 255 255 / 70%);
+  background: rgb(255 255 255 / 14%);
+}
+
+.direct-status .live-radar-icon::before {
+  width: 7px;
+  height: 7px;
+  background: #fff;
+}
+
+.direct-status .live-radar-icon::after {
+  width: 15px;
+  height: 15px;
+  border-color: rgb(255 255 255 / 70%);
+}
+
 .direct-time {
   display: block;
-  margin-top: 16px;
+  margin-top: 18px;
   color: #77766f;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 800;
 }
 
@@ -675,7 +718,7 @@ a {
 }
 
 .direct-timeline {
-  margin-top: 32px;
+  margin-top: 36px;
 }
 
 .direct-timeline-title {
@@ -696,11 +739,19 @@ a {
   padding: clamp(18px, 3vw, 26px);
 }
 
+.direct-event-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
 .direct-event-time {
   display: inline-flex;
   min-height: 30px;
   align-items: center;
-  margin-bottom: 14px;
+  margin-bottom: 0;
   border-radius: 9999px;
   background: #edf4e5;
   padding: 5px 11px;
@@ -708,6 +759,21 @@ a {
   font-size: 13px;
   font-weight: 900;
   letter-spacing: 0.04em;
+}
+
+.direct-event-latest {
+  display: inline-flex;
+  min-height: 30px;
+  align-items: center;
+  border: 1px solid rgb(201 32 46 / 18%);
+  border-radius: 9999px;
+  background: #fff0f1;
+  padding: 5px 11px;
+  color: #b51d29;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 .direct-event-content h2 {
@@ -722,7 +788,7 @@ a {
 .direct-event-content p {
   max-width: 72ch;
   margin: 10px 0 0;
-  color: #4f4b52;
+  color: inherit;
   font-size: 16px;
   line-height: 1.75;
 }
@@ -740,7 +806,7 @@ a {
 
 .admin-live-entry {
   display: grid;
-  grid-template-columns: 78px 1fr 1.5fr auto;
+  grid-template-columns: 78px minmax(0, 1fr) minmax(0, 1.5fr) 120px auto;
   align-items: start;
   gap: 10px;
   margin: 10px 0;
@@ -757,6 +823,21 @@ a {
   background: #fff;
   padding: 9px 10px;
   resize: vertical;
+}
+
+.admin-live-color {
+  display: grid;
+  gap: 7px;
+  color: #55544f;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.admin-live-entry .admin-live-color input[type="color"] {
+  width: 52px;
+  min-height: 42px;
+  padding: 4px;
+  cursor: pointer;
 }
 
 .weather-card {
@@ -924,6 +1005,7 @@ a {
   }
 
   .admin-live-entry textarea,
+  .admin-live-entry .admin-live-color,
   .admin-live-entry .admin-secondary-button {
     grid-column: 1 / -1;
   }
@@ -2713,6 +2795,13 @@ a {
   border-color: rgb(23 23 23 / 18%);
 }
 
+.reportage-carousel-hint {
+  margin: -12px 0 18px;
+  color: #55544f;
+  font-size: 11px;
+  text-align: right;
+}
+
 .marquee-viewport {
   width: 100%;
   overflow: hidden;
@@ -2776,7 +2865,19 @@ a {
 }
 
 .reportage-marquee {
-  animation: reportage-marquee 52s linear infinite;
+  animation: none;
+}
+
+.reportage-marquee-viewport {
+  cursor: ew-resize;
+  overscroll-behavior-x: contain;
+  scroll-behavior: auto !important;
+  scrollbar-width: none;
+  touch-action: pan-y;
+}
+
+.reportage-marquee-viewport::-webkit-scrollbar {
+  display: none;
 }
 
 .videos-section {

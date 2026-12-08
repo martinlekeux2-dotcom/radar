@@ -35,7 +35,7 @@ export default async function DirectPage() {
       <header className="direct-header">
         <div className="direct-status">
           <span className="live-radar-icon" aria-hidden="true"><span /></span>
-          <span>LIVE</span>
+          <span>LIVE EN COURS</span>
         </div>
         <time className="direct-time" dateTime={liveUpdate.updated_at}>
           Mis à jour à {formatLiveTime(liveUpdate.updated_at)}
@@ -47,13 +47,16 @@ export default async function DirectPage() {
         <h2 className="direct-timeline-title">Le fil du LIVE</h2>
         {timeline.length ? timeline.map((entry, index) => (
           <article className="direct-event" key={`${entry.time}-${index}`}>
-            <time className="direct-event-time" dateTime={entry.time}>{entry.time}</time>
-            <div className="direct-event-content">
+            <div className="direct-event-meta">
+              <time className="direct-event-time" dateTime={entry.time}>{entry.time}</time>
+              {index === 0 && <span className="direct-event-latest">Dernière mise à jour</span>}
+            </div>
+            <div className="direct-event-content" style={{ color: entry.color || "#171717" }}>
               {entry.title && <h2>{entry.title}</h2>}
               {entry.copy && <p>{entry.copy}</p>}
             </div>
           </article>
-        )        ) : (
+        )) : (
           <p className="direct-empty">
             {liveUpdate.timeline_available === false
               ? "Le déroulé des actualisations n’est pas encore disponible."

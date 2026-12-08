@@ -1358,6 +1358,15 @@ function LiveUpdateEditor({ liveUpdate, onSave, busy, error }) {
                 rows={3}
                 value={entry.copy || ""}
               />
+              <label className="admin-live-color">
+                Couleur du texte
+                <input
+                  aria-label={`Couleur du texte de l’événement ${index + 1}`}
+                  onChange={(event) => updateTimelineEntry(index, "color", event.target.value)}
+                  type="color"
+                  value={entry.color || "#171717"}
+                />
+              </label>
               <button
                 className="admin-secondary-button"
                 type="button"
@@ -1375,7 +1384,7 @@ function LiveUpdateEditor({ liveUpdate, onSave, busy, error }) {
             type="button"
             onClick={() => setForm((current) => ({
               ...current,
-              timeline: [...(current.timeline || []), { time: "", title: "", copy: "" }],
+              timeline: [...(current.timeline || []), { time: "", title: "", copy: "", color: "#171717" }],
             }))}
           >
             Ajouter une actualisation

@@ -8,6 +8,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import QuickInfoStack from "./components/quick-info-stack";
+import ReportageCarousel from "./components/reportage-carousel";
 import WeatherCard from "./components/weather-card";
 import { articles } from "./lib/articles";
 import { reportages as fallbackReportages } from "./lib/reportages";
@@ -205,7 +206,7 @@ export default async function Home({ searchParams }) {
                 <p className="live-card-status"><span className="live-radar-icon" aria-hidden="true"><span /></span> LIVE</p>
                 {liveUpdate ? (
                   <>
-                    <p className="live-card-time">{formatLiveTime(liveUpdate.updated_at)}</p>
+                    <p className="live-card-time">Mis à jour à {formatLiveTime(liveUpdate.updated_at)}</p>
                     <h1 className="briefing-card-title">{liveUpdate.title}</h1>
                     <p className="briefing-card-copy">{renderInlineMarkdown(liveUpdate.copy)}</p>
                     <Link className="live-card-button" href="/direct">
@@ -390,32 +391,17 @@ export default async function Home({ searchParams }) {
           <section className="reportages-section scroll-reveal" id="reportages">
             <div className="page-shell">
               <SectionHeading kicker="À découvrir" title="Reportages" href="/reportages" linkLabel="Tous les reportages" />
+              <p className="reportage-carousel-hint">Survolez le côté gauche ou droit pour orienter le défilement.</p>
             </div>
-            <div className="marquee-viewport" aria-label="Reportages à découvrir, défilement automatique">
-              <div className="marquee-track reportage-marquee">
-                {[0, 1].map((copy) => (
-                  <div className="marquee-group" key={copy} aria-hidden={copy === 1}>
-                    {homepageReportageCards.map((reportage) => (
-                      <Link
-                        className="reportage-card"
-                        href={`${reportage.isArticle ? "/articles" : "/reportages"}/${reportage.slug}`}
-                        key={`${reportage.id ?? reportage.slug}-${reportage.isArticle ? "article" : "reportage"}`}
-                        tabIndex={copy === 1 ? -1 : undefined}
-                      >
-                        <span
-                          className="reportage-bubble"
-                          role="img"
-                          aria-label={reportage.image_description || reportage.title}
-                          style={{ backgroundImage: `url("${reportage.image_url || fallbackEventImages[0]}")` }}
-                        />
-                        <h3>{reportage.title}</h3>
-                        <p className="reportage-card-meta">{reportage.published_at ? formatArticleTime(reportage.published_at) : reportage.date}<br />Par {reportage.author_name || "RADAR"}</p>
-                      </Link>
-                    ))}
-                  </div>
-                ))}
-              </div>
-            </div>
+            <ReportageCarousel items={homepageReportageCards.map((reportage) => ({
+              key: `${reportage.id ?? reportage.slug}-${reportage.isArticle ? "article" : "reportage"}`,
+              href: `${reportage.isArticle ? "/articles" : "/reportages"}/${reportage.slug}`,
+              title: reportage.title,
+              image: reportage.image_url || fallbackEventImages[0],
+              imageDescription: reportage.image_description || reportage.title,
+              date: reportage.published_at ? formatArticleTime(reportage.published_at) : reportage.date,
+              author: reportage.author_name || "RADAR",
+            }))} />
             {!homepageReportageCards.length && <p className="page-shell rounded-xl bg-paper p-6 text-sm text-muted">Aucun reportage à découvrir pour le moment.</p>}
           </section>
 
