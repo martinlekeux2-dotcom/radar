@@ -162,6 +162,23 @@ export async function getPublishedLiveUpdate() {
   return data;
 }
 
+export async function getPublishedLiveQuestions() {
+  const client = getPublicClient();
+  if (!client) return [];
+
+  const { data, error } = await client
+    .from("live_questions")
+    .select("id, question, answer, created_at, answered_at")
+    .eq("status", "answered")
+    .order("answered_at", { ascending: false });
+
+  if (error?.code === "42P01" || error?.code === "PGRST205") {
+    return [];
+  }
+  if (error) throw new Error(`Impossible de charger les questions à la rédaction : ${error.message}`);
+  return data ?? [];
+}
+
 export async function getPublishedAboutUs() {
   const client = getPublicClient();
   if (!client) return null;

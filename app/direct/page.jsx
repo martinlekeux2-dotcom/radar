@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { renderInlineMarkdown } from "../components/article-content";
-import { getPublishedLiveUpdate } from "../../src/lib/public-content";
+import LiveQuestionForm from "../components/live-question-form";
+import { getPublishedLiveQuestions, getPublishedLiveUpdate } from "../../src/lib/public-content";
 import { normalizeLiveTitleColor } from "../../src/lib/live-config";
 
 function formatLiveTime(value) {
@@ -13,14 +14,34 @@ function formatLiveTime(value) {
   }).format(new Date(value));
 }
 
+function LiveQuestionEvents({ questions }) {
+  return questions.map((question) => (
+    <article className="direct-event direct-question-event" key={question.id}>
+      <div className="direct-event-meta">
+        <time className="direct-event-time" dateTime={question.answered_at}>{formatLiveTime(question.answered_at)}</time>
+      </div>
+      <div className="direct-event-content">
+        <h2>Question d’un lecteur</h2>
+        <p>{question.question}</p>
+        <p className="direct-question-answer-label">Réponse de la rédaction</p>
+        <p>{renderInlineMarkdown(question.answer)}</p>
+      </div>
+    </article>
+  ));
+}
+
 export const metadata = {
   title: "LIVE",
 };
 
 export default async function DirectPage() {
-  const liveUpdate = await getPublishedLiveUpdate();
+  const [liveUpdate, liveQuestionResult] = await Promise.all([
+    getPublishedLiveUpdate(),
+    getPublishedLiveQuestions(),
+  ]);
   const liveUpdateTimestamp = liveUpdate?.featured_article_published_at || liveUpdate?.updated_at;
   const timeline = Array.isArray(liveUpdate?.timeline) ? [...liveUpdate.timeline].reverse() : [];
+  const liveQuestions = liveQuestionResult;
 
   if (!liveUpdate) {
     return (
@@ -28,6 +49,13 @@ export default async function DirectPage() {
         <Link className="direct-back" href="/"><ArrowLeft size={16} /> Retour à l’accueil</Link>
         <h1>LIVE</h1>
         <p>Aucun live n’est actuellement publié.</p>
+        <LiveQuestionForm />
+        {liveQuestions.length > 0 && (
+          <section className="direct-timeline" aria-label="Questions répondues">
+            <h2 className="direct-timeline-title">Le fil du LIVE</h2>
+            <LiveQuestionEvents questions={liveQuestions} />
+          </section>
+        )}
       </main>
     );
   }
@@ -57,8 +85,10 @@ export default async function DirectPage() {
           )}
         </div>
       </header>
+      <LiveQuestionForm />
       <section className="direct-timeline" aria-label="Déroulé du direct">
         <h2 className="direct-timeline-title">Le fil du LIVE</h2>
+        <LiveQuestionEvents questions={liveQuestions} />
         {timeline.length ? timeline.map((entry, index) => (
           <article className="direct-event" key={`${entry.time}-${index}`}>
             <div className="direct-event-meta">
@@ -69,13 +99,13 @@ export default async function DirectPage() {
               {entry.copy && <p>{renderInlineMarkdown(entry.copy)}</p>}
             </div>
           </article>
-        )) : (
+        )) : !liveQuestions.length ? (
           <p className="direct-empty">
             {liveUpdate.timeline_available === false
               ? "Le déroulé des actualisations n’est pas encore disponible."
               : "Les premières actualisations seront publiées ici."}
           </p>
-        )}
+        ) : null}
       </section>
     </main>
   );

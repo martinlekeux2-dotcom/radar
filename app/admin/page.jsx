@@ -1320,6 +1320,108 @@ function normalizeLiveUpdateForm(liveUpdate) {
   };
 }
 
+function LiveQuestionsAdmin() {
+  const [questions, setQuestions] = useState([]);
+  const [answers, setAnswers] = useState({});
+  const [loading, setLoading] = useState(true);
+  const [busyQuestionId, setBusyQuestionId] = useState("");
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+
+  const loadQuestions = useCallback(async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const result = await adminRequest("live-questions");
+      if (!Array.isArray(result.questions)) {
+        throw new Error("La réponse du serveur pour les questions LIVE est invalide.");
+      }
+      setQuestions(result.questions);
+      setAnswers(Object.fromEntries(result.questions.map((question) => [question.id, question.answer || ""])));
+    } catch (requestError) {
+      setError(requestError instanceof Error ? requestError.message : "Impossible de charger les questions.");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadQuestions();
+  }, [loadQuestions]);
+
+  async function submitAnswer(event, question) {
+    event.preventDefault();
+    setBusyQuestionId(question.id);
+    setError("");
+    setNotice("");
+
+    try {
+      const result = await adminRequest("live-questions", {
+        method: "PATCH",
+        body: { id: question.id, answer: answers[question.id] || "" },
+      });
+      setQuestions((current) => current.map((item) => item.id === question.id ? result.question : item));
+      setAnswers((current) => ({ ...current, [question.id]: result.question.answer }));
+      setNotice("Réponse publiée dans le fil du LIVE.");
+    } catch (requestError) {
+      setError(requestError instanceof Error ? requestError.message : "Impossible d’enregistrer la réponse.");
+    } finally {
+      setBusyQuestionId("");
+    }
+  }
+
+  return (
+    <section className="admin-panel admin-live-questions-admin">
+      <div className="admin-panel-heading">
+        <div><p className="admin-eyebrow">Échange avec les lecteurs</p><h2>Questions à la rédaction</h2></div>
+        <button className="admin-secondary-button" disabled={loading} onClick={loadQuestions} type="button">
+          {loading ? "Chargement…" : "Actualiser"}
+        </button>
+      </div>
+      <p className="admin-muted">Les questions restent privées jusqu’à la publication de votre réponse. Répondre les affiche comme une actualisation sur la page LIVE.</p>
+      {error && <p className="admin-alert" role="alert">{error}</p>}
+      {notice && <p className="admin-notice" role="status">{notice}</p>}
+      {loading ? <p className="admin-muted">Chargement des questions…</p> : questions.length ? (
+        <div className="admin-live-question-list">
+          {questions.map((question) => (
+            <article className="admin-live-question-card" key={question.id}>
+              <div className="admin-live-question-meta">
+                <span className={`admin-live-question-status is-${question.status}`}>
+                  {question.status === "answered" ? "Répondue" : "À traiter"}
+                </span>
+                <time dateTime={question.created_at}>
+                  {new Intl.DateTimeFormat("fr-FR", {
+                    dateStyle: "medium",
+                    timeStyle: "short",
+                    timeZone: "Europe/Paris",
+                  }).format(new Date(question.created_at))}
+                </time>
+              </div>
+              <p className="admin-live-question-text">{question.question}</p>
+              <form className="admin-live-question-reply" onSubmit={(event) => submitAnswer(event, question)}>
+                <label htmlFor={`live-question-answer-${question.id}`}>Réponse de la rédaction</label>
+                <textarea
+                  id={`live-question-answer-${question.id}`}
+                  maxLength={5000}
+                  onChange={(event) => setAnswers((current) => ({ ...current, [question.id]: event.target.value }))}
+                  required
+                  rows={4}
+                  value={answers[question.id] ?? ""}
+                />
+                <button className="admin-primary-button" disabled={busyQuestionId === question.id} type="submit">
+                  {busyQuestionId === question.id
+                    ? "Publication…"
+                    : question.status === "answered" ? "Mettre à jour la réponse" : "Publier la réponse"}
+                </button>
+              </form>
+            </article>
+          ))}
+        </div>
+      ) : !error ? <p className="admin-empty">Aucune question reçue.</p> : null}
+    </section>
+  );
+}
+
 function LiveUpdateEditor({ liveUpdate, onSave, busy, error }) {
   const [form, setForm] = useState(() => normalizeLiveUpdateForm(liveUpdate));
   const [uploadCount, setUploadCount] = useState(0);
@@ -1355,6 +1457,7 @@ function LiveUpdateEditor({ liveUpdate, onSave, busy, error }) {
   };
 
   return (
+    <>
     <section className="admin-panel">
       <div className="admin-panel-heading">
         <div><p className="admin-eyebrow">Accueil</p><h2>Modifier l’information « En direct »</h2></div>
@@ -1513,6 +1616,8 @@ function LiveUpdateEditor({ liveUpdate, onSave, busy, error }) {
         </div>
       </form>
     </section>
+    <LiveQuestionsAdmin />
+    </>
   );
 }
 

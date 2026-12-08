@@ -647,6 +647,8 @@ a {
 }
 
 .direct-header {
+  max-width: 840px;
+  margin-inline: auto;
   position: relative;
   overflow: hidden;
   border: 1px solid rgb(62 40 80 / 12%);
@@ -754,8 +756,113 @@ a {
   line-height: 1.75;
 }
 
+.direct-question-box {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  align-items: start;
+  gap: 24px;
+  max-width: 840px;
+  margin: 24px auto 0;
+  border: 1px solid #e8e5de;
+  border-radius: 18px;
+  background: #fff;
+  padding: clamp(18px, 3vw, 26px);
+  box-shadow: 0 8px 24px rgb(23 23 23 / 5%);
+}
+
+.direct-question-eyebrow {
+  margin: 0 0 8px;
+  color: #a71924;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.direct-question-box h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(21px, 2.5vw, 28px);
+  font-weight: 900;
+  line-height: 1.15;
+}
+
+.direct-question-box > div > p:last-child {
+  margin: 10px 0 0;
+  color: #68656d;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.direct-question-form {
+  display: grid;
+  gap: 9px;
+}
+
+.direct-question-form label {
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.direct-question-form textarea {
+  width: 100%;
+  min-height: 112px;
+  border: 1px solid #d8d4cb;
+  border-radius: 10px;
+  background: #fff;
+  padding: 12px;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.55;
+  resize: vertical;
+}
+
+.direct-question-form textarea:focus {
+  outline: 2px solid rgb(167 25 36 / 28%);
+  outline-offset: 1px;
+}
+
+.direct-question-submit {
+  display: inline-flex;
+  width: fit-content;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 0;
+  border-radius: 9999px;
+  background: #a71924;
+  padding: 10px 17px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.direct-question-submit:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.direct-question-error,
+.direct-question-notice {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.direct-question-error {
+  color: #a71924;
+}
+
+.direct-question-notice {
+  color: #315d34;
+}
+
 .direct-timeline {
+  max-width: 840px;
   margin-top: 36px;
+  margin-inline: auto;
 }
 
 .direct-timeline-title {
@@ -833,6 +940,13 @@ a {
   white-space: pre-wrap;
 }
 
+.direct-question-event .direct-question-answer-label {
+  margin-top: 18px;
+  color: #a71924;
+  font-size: 13px;
+  font-weight: 900;
+}
+
 .direct-empty {
   margin: 0;
   border: 1px solid #e8e5de;
@@ -849,6 +963,79 @@ a {
   border: 1px solid #e8e5de;
   border-radius: 12px;
   background: #fff;
+}
+
+.admin-live-questions-admin {
+  margin-top: 18px;
+}
+
+.admin-live-question-list {
+  display: grid;
+  gap: 12px;
+}
+
+.admin-live-question-card {
+  border: 1px solid #e8e5de;
+  border-radius: 12px;
+  background: #fff;
+  padding: 16px;
+}
+
+.admin-live-question-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: #77766f;
+  font-size: 12px;
+}
+
+.admin-live-question-status {
+  border-radius: 9999px;
+  background: #fff3da;
+  padding: 5px 9px;
+  color: #775600;
+  font-weight: 800;
+}
+
+.admin-live-question-status.is-answered {
+  background: #e7f2e7;
+  color: #315d34;
+}
+
+.admin-live-question-text {
+  margin: 14px 0;
+  color: #171717;
+  font-size: 14px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.admin-live-question-reply {
+  display: grid;
+  gap: 8px;
+}
+
+.admin-live-question-reply label {
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.admin-live-question-reply textarea {
+  width: 100%;
+  border: 1px solid #d8d4cb;
+  border-radius: 8px;
+  background: #fff;
+  padding: 10px;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.6;
+  resize: vertical;
+}
+
+.admin-live-question-reply .admin-primary-button {
+  justify-self: start;
 }
 
 .admin-live-entry-summary {
@@ -1119,6 +1306,10 @@ a {
 
   .direct-page {
     width: min(100% - 36px, 860px);
+  }
+
+  .direct-question-box {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .direct-event {
