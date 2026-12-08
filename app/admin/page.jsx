@@ -1533,7 +1533,7 @@ function LiveUpdateEditor({ liveUpdate, onSave, busy, error }) {
           </figure>
         )}
         <div className="admin-form-wide">
-          <p className="admin-muted">Les actualisations les plus récentes s’affichent en premier.</p>
+          <p className="admin-muted">Les actualisations les plus récentes s’affichent en premier. Ouvrez une actualisation pour ajouter sa photo sous le texte : importez une image ou collez une URL.</p>
           {timelineEntriesInDisplayOrder.map(({ entry, index }, displayIndex) => (
             <details
               className="admin-live-entry"
@@ -1547,7 +1547,7 @@ function LiveUpdateEditor({ liveUpdate, onSave, busy, error }) {
                 <span className={`admin-live-entry-status is-${entry.status}`}>
                   {entry.status === "draft" ? "Brouillon" : "Publié"}
                 </span>
-                <span className="admin-live-entry-edit">Modifier</span>
+                <span className="admin-live-entry-edit">{entry.image_url ? "Modifier · remplacer la photo" : "Modifier · ajouter une photo"}</span>
               </summary>
               <div className="admin-live-entry-fields">
                 <input
