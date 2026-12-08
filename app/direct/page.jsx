@@ -22,9 +22,14 @@ function getLiveEventMinutes(event) {
 
 function getLiveEvents(timeline, questions) {
   return [
-    ...timeline.map((entry, index) => ({ type: "update", entry, key: `update-${index}` })),
+    ...timeline.map((entry, index) => ({ type: "update", entry, key: `update-${index}`, index })),
     ...questions.map((question) => ({ type: "question", question, key: `question-${question.id}` })),
-  ].sort((a, b) => getLiveEventMinutes(b) - getLiveEventMinutes(a));
+  ].sort((a, b) => {
+    const timeDifference = getLiveEventMinutes(b) - getLiveEventMinutes(a);
+    if (timeDifference !== 0) return timeDifference;
+    if (a.type === "update" && b.type === "update") return b.index - a.index;
+    return 0;
+  });
 }
 
 function LiveFeedEvents({ events }) {
