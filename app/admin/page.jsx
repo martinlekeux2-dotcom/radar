@@ -38,6 +38,7 @@ import {
 import { getSupabaseClient } from "../../src/lib/supabase";
 import { actuCategories, actuRegions } from "../../src/lib/actu-rss-config";
 import { mainMenuSections, quickInfoIcons, slugifyContent } from "../../src/lib/content-config";
+import { LIVE_TITLE_COLOR_BLACK, LIVE_TITLE_COLOR_RED, normalizeLiveTitleColor } from "../../src/lib/live-config";
 import { Upload } from "tus-js-client";
 
 const navigation = [
@@ -1308,9 +1309,7 @@ function normalizeLiveUpdateForm(liveUpdate) {
           time: typeof entry.time === "string" ? entry.time : "",
           title: typeof entry.title === "string" ? entry.title : "",
           copy: typeof entry.copy === "string" ? entry.copy : "",
-          color: typeof entry.color === "string" && /^#[\da-f]{6}$/i.test(entry.color)
-            ? entry.color
-            : "#171717",
+          color: normalizeLiveTitleColor(entry.color),
           expanded: entry.expanded === true,
         }))
       : [],
@@ -1398,13 +1397,15 @@ function LiveUpdateEditor({ liveUpdate, onSave, busy, error }) {
                   value={entry.copy || ""}
                 />
                 <label className="admin-live-color">
-                  Couleur du texte
-                  <input
-                    aria-label={`Couleur du texte de l’événement ${index + 1}`}
+                  Couleur du titre
+                  <select
+                    aria-label={`Couleur du titre de l’événement ${index + 1}`}
                     onChange={(event) => updateTimelineEntry(index, "color", event.target.value)}
-                    type="color"
-                    value={entry.color || "#171717"}
-                  />
+                    value={entry.color || LIVE_TITLE_COLOR_BLACK}
+                  >
+                    <option value={LIVE_TITLE_COLOR_BLACK}>Noir</option>
+                    <option value={LIVE_TITLE_COLOR_RED}>Rouge LIVE</option>
+                  </select>
                 </label>
                 <button
                   className="admin-secondary-button"

@@ -1,6 +1,7 @@
 import { revalidatePath } from "next/cache";
 import { readJson, withAdmin } from "../../../../src/lib/admin-api";
 import { isHttpUrl } from "../../../../src/lib/content-config";
+import { isLiveTitleColor, normalizeLiveTitleColor } from "../../../../src/lib/live-config";
 
 const emptyLiveUpdate = {
   title: "",
@@ -20,16 +21,16 @@ function validateLiveUpdate(body) {
     return { error: "Une actualisation du LIVE n’est pas valide." };
   }
   const invalidColorIndex = timelineEntries.findIndex((entry) =>
-    entry.color !== undefined && !/^#[\da-f]{6}$/i.test(entry.color),
+    entry.color !== undefined && !isLiveTitleColor(entry.color),
   );
   if (invalidColorIndex !== -1) {
-    return { error: `La couleur du texte de l’actualisation ${invalidColorIndex + 1} n’est pas valide.` };
+    return { error: `La couleur du titre de l’actualisation ${invalidColorIndex + 1} n’est pas valide.` };
   }
   const timeline = timelineEntries.map((entry) => ({
     time: typeof entry.time === "string" ? entry.time.trim().slice(0, 5) : "",
     title: typeof entry.title === "string" ? entry.title.trim().slice(0, 120) : "",
     copy: typeof entry.copy === "string" ? entry.copy.trim().slice(0, 600) : "",
-    color: entry.color || "#171717",
+    color: normalizeLiveTitleColor(entry.color),
   })).filter((entry) => entry.time && (entry.title || entry.copy));
 
   if (!title || !copy) {

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { getPublishedLiveUpdate } from "../../src/lib/public-content";
+import { normalizeLiveTitleColor } from "../../src/lib/live-config";
 
 function formatLiveTime(value) {
   if (!value) return "";
@@ -61,8 +62,8 @@ export default async function DirectPage() {
             <div className="direct-event-meta">
               <time className="direct-event-time" dateTime={entry.time}>{entry.time}</time>
             </div>
-            <div className="direct-event-content" style={{ color: entry.color || "#171717" }}>
-              {entry.title && <h2>{entry.title}</h2>}
+            <div className="direct-event-content">
+              {entry.title && <h2 style={{ color: normalizeLiveTitleColor(entry.color) }}>{entry.title}</h2>}
               {entry.copy && <p>{entry.copy}</p>}
             </div>
           </article>

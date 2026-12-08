@@ -826,7 +826,7 @@ a {
 .direct-event-content p {
   max-width: 72ch;
   margin: 10px 0 0;
-  color: inherit;
+  color: #171717;
   font-size: 16px;
   line-height: 1.75;
 }
@@ -903,7 +903,8 @@ a {
 }
 
 .admin-live-entry-fields input,
-.admin-live-entry-fields textarea {
+.admin-live-entry-fields textarea,
+.admin-live-entry-fields select {
   width: 100%;
   border: 1px solid #d8d4cb;
   border-radius: 8px;
@@ -924,10 +925,8 @@ a {
   font-weight: 800;
 }
 
-.admin-live-entry .admin-live-color input[type="color"] {
-  width: 52px;
+.admin-live-entry .admin-live-color select {
   min-height: 42px;
-  padding: 4px;
   cursor: pointer;
 }
 
