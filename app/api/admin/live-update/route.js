@@ -26,12 +26,25 @@ function validateLiveUpdate(body) {
   if (invalidColorIndex !== -1) {
     return { error: `La couleur du titre de l’actualisation ${invalidColorIndex + 1} n’est pas valide.` };
   }
+  const invalidStatusIndex = timelineEntries.findIndex((entry) =>
+    entry.status !== undefined && !["draft", "published"].includes(entry.status),
+  );
+  if (invalidStatusIndex !== -1) {
+    return { error: `Le statut de l’actualisation ${invalidStatusIndex + 1} n’est pas valide.` };
+  }
   const timeline = timelineEntries.map((entry) => ({
     time: typeof entry.time === "string" ? entry.time.trim().slice(0, 5) : "",
     title: typeof entry.title === "string" ? entry.title.trim().slice(0, 120) : "",
     copy: typeof entry.copy === "string" ? entry.copy.trim() : "",
     color: normalizeLiveTitleColor(entry.color),
-  })).filter((entry) => entry.time && (entry.title || entry.copy));
+    status: entry.status === "draft" ? "draft" : "published",
+  }));
+  const incompletePublishedIndex = timeline.findIndex((entry) =>
+    entry.status === "published" && (!entry.time || (!entry.title && !entry.copy)),
+  );
+  if (incompletePublishedIndex !== -1) {
+    return { error: `Ajoutez une heure et un titre ou un texte à l’actualisation ${incompletePublishedIndex + 1} avant de la publier.` };
+  }
 
   if (!title || !copy) {
     return { error: "Un titre et un texte sont nécessaires pour publier l’information « En direct »." };

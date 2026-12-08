@@ -137,9 +137,19 @@ export async function getPublishedLiveUpdate() {
 
   if (error) throw new Error(`Impossible de charger l’information « En direct » : ${error.message}`);
   if (data) {
-    data.cover_image_url = data.cover_image_url ?? null;
-    data.cover_image_caption = data.cover_image_caption ?? null;
-    data.cover_image_available = coverImageAvailable;
+    data = {
+      ...data,
+      cover_image_url: data.cover_image_url ?? null,
+      cover_image_caption: data.cover_image_caption ?? null,
+      cover_image_available: coverImageAvailable,
+      timeline: Array.isArray(data.timeline)
+        ? data.timeline.filter((entry) => (
+            entry
+            && typeof entry === "object"
+            && (entry.status === undefined || entry.status === null || entry.status === "published")
+          ))
+        : [],
+    };
   }
   return data;
 }

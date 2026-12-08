@@ -1310,6 +1310,10 @@ function normalizeLiveUpdateForm(liveUpdate) {
           title: typeof entry.title === "string" ? entry.title : "",
           copy: typeof entry.copy === "string" ? entry.copy : "",
           color: normalizeLiveTitleColor(entry.color),
+          status: entry.status === "draft"
+            || (entry.status !== undefined && entry.status !== null && entry.status !== "published")
+            ? "draft"
+            : "published",
           expanded: entry.expanded === true,
         }))
       : [],
@@ -1354,7 +1358,7 @@ function LiveUpdateEditor({ liveUpdate, onSave, busy, error }) {
       <div className="admin-panel-heading">
         <div><p className="admin-eyebrow">Accueil</p><h2>Modifier l’information « En direct »</h2></div>
       </div>
-      <p className="admin-muted">La une du LIVE reprend le titre, le chapeau et la photo de l’article publié pour lequel l’option « Mettre à la une du LIVE » est cochée. Les actualisations du fil restent modifiables ici, et le LIVE est publié automatiquement.</p>
+      <p className="admin-muted">La une du LIVE reprend le titre, le chapeau et la photo de l’article publié pour lequel l’option « Mettre à la une du LIVE » est cochée. Les actualisations sont partagées entre tous les comptes admin : un brouillon reste invisible au public, une actualisation publiée apparaît sur le LIVE.</p>
       {liveUpdate.cover_image_available === false && (
         <p className="admin-alert" role="alert">
           La photo de la une du LIVE n’est pas activée dans la base de données. Appliquez la migration
@@ -1388,7 +1392,10 @@ function LiveUpdateEditor({ liveUpdate, onSave, busy, error }) {
               <summary className="admin-live-entry-summary">
                 <time>{entry.time || "--:--"}</time>
                 <strong>{entry.title || "Actualisation sans titre"}</strong>
-                <span>Modifier</span>
+                <span className={`admin-live-entry-status is-${entry.status}`}>
+                  {entry.status === "draft" ? "Brouillon" : "Publié"}
+                </span>
+                <span className="admin-live-entry-edit">Modifier</span>
               </summary>
               <div className="admin-live-entry-fields">
                 <input
@@ -1405,6 +1412,27 @@ function LiveUpdateEditor({ liveUpdate, onSave, busy, error }) {
                   placeholder="Titre"
                   value={entry.title || ""}
                 />
+                <label className="admin-live-status">
+                  Statut
+                  <select
+                    aria-label={`Statut de l’événement ${index + 1}`}
+                    onChange={(event) => updateTimelineEntry(index, "status", event.target.value)}
+                    value={entry.status}
+                  >
+                    <option value="draft">Brouillon</option>
+                    <option value="published">Publié</option>
+                  </select>
+                </label>
+                <button
+                  className="admin-secondary-button"
+                  type="button"
+                  onClick={() => setForm((current) => ({
+                    ...current,
+                    timeline: current.timeline.filter((_, entryIndex) => entryIndex !== index),
+                  }))}
+                >
+                  Supprimer
+                </button>
                 <textarea
                   aria-label={`Texte de l’événement ${index + 1}`}
                   onChange={(event) => updateTimelineEntry(index, "copy", event.target.value)}
@@ -1430,16 +1458,6 @@ function LiveUpdateEditor({ liveUpdate, onSave, busy, error }) {
                     <option value={LIVE_TITLE_COLOR_RED}>Rouge LIVE</option>
                   </select>
                 </label>
-                <button
-                  className="admin-secondary-button"
-                  type="button"
-                  onClick={() => setForm((current) => ({
-                    ...current,
-                    timeline: current.timeline.filter((_, entryIndex) => entryIndex !== index),
-                  }))}
-                >
-                  Supprimer
-                </button>
               </div>
             </details>
           ))}
@@ -1448,7 +1466,7 @@ function LiveUpdateEditor({ liveUpdate, onSave, busy, error }) {
             type="button"
             onClick={() => setForm((current) => ({
               ...current,
-              timeline: [...(current.timeline || []), { time: "", title: "", copy: "", color: "#171717", expanded: true }],
+              timeline: [...(current.timeline || []), { time: "", title: "", copy: "", color: LIVE_TITLE_COLOR_BLACK, status: "draft", expanded: true }],
             }))}
           >
             Ajouter une actualisation
