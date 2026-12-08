@@ -1,6 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import CookieConsent from "./cookie-consent";
 import SiteFooter from "./site-footer";
 import SiteHeader from "./site-header";
 
@@ -15,6 +16,7 @@ export default function SiteShell({ children }) {
       <SiteHeader />
       {children}
       <SiteFooter />
+      <CookieConsent />
     </>
   );
 }

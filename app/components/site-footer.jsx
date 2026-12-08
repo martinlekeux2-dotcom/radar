@@ -1,5 +1,9 @@
+"use client";
+
 import Link from "next/link";
 import Image from "next/image";
+
+const OPEN_CONSENT_EVENT = "radar:open-cookie-settings";
 
 function SocialIcon({ network }) {
   const paths = {
@@ -31,7 +35,7 @@ const legalLinks = [
   "Mentions légales",
   "Politique de cookies",
   "Politique de protection vie privée",
-  "Gérer Utiq",
+  "Gérer les cookies",
 ];
 
 export default function SiteFooter() {
@@ -64,7 +68,18 @@ export default function SiteFooter() {
         <div className="page-shell flex flex-col gap-4 py-5 text-[11px] leading-5 text-white/55 md:flex-row md:items-center md:justify-between">
           <p className="footer-copyright shrink-0">© RADAR - 2026</p>
           <nav className="flex flex-wrap gap-x-4 gap-y-1" aria-label="Liens légaux">
-            {legalLinks.map((label) => <a className="hover:text-white" href="#mentions-legales" key={label}>{label}</a>)}
+            {legalLinks.map((label) => label === "Gérer les cookies" ? (
+              <button
+                className="footer-cookie-settings hover:text-white"
+                type="button"
+                key={label}
+                onClick={() => window.dispatchEvent(new CustomEvent(OPEN_CONSENT_EVENT))}
+              >
+                {label}
+              </button>
+            ) : (
+              <a className="hover:text-white" href="#mentions-legales" key={label}>{label}</a>
+            ))}
           </nav>
         </div>
       </div>
