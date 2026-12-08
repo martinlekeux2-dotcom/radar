@@ -38,7 +38,7 @@ function LiveFeedEvents({ events }) {
             <time className="direct-event-time" dateTime={question.answered_at}>{formatLiveTime(question.answered_at)}</time>
           </div>
           <div className="direct-event-content">
-            <h2>Question d’un lecteur</h2>
+            <h2>Vos interrogations</h2>
             <p>{question.question}</p>
             <p className="direct-question-answer-label">Réponse de la rédaction</p>
             <p>{renderInlineMarkdown(question.answer)}</p>
