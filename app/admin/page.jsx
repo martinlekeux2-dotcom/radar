@@ -1392,10 +1392,11 @@ function LiveUpdateEditor({ liveUpdate, onSave, busy, error }) {
             onUploadingChange={onUploadingChange}
           />
         </div>
-        <label className="admin-form-wide">Légende de la photo
+        <label className="admin-form-wide">Légende affichée sous la photo
           <input
             maxLength={300}
             onChange={(event) => setForm((current) => ({ ...current, cover_image_caption: event.target.value }))}
+            placeholder="Ex. Photo : ..."
             value={form.cover_image_caption}
           />
         </label>
