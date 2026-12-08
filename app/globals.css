@@ -5519,3 +5519,19 @@ a {
     font-size: 10px;
   }
 }
+
+@media (min-width: 1440px) {
+  .direct-page,
+  .article-page,
+  .reportage-article {
+    width: 94%;
+    max-width: 1200px;
+    margin-inline: auto;
+  }
+
+  .article-page article,
+  .reportage-article-copy {
+    max-width: 760px;
+    margin-inline: auto;
+  }
+}
