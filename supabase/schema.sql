@@ -102,6 +102,7 @@ create table if not exists public.live_update (
   copy text not null default '',
   link_url text,
   link_label text not null default 'Suivre l’actualité',
+  timeline jsonb not null default '[]'::jsonb,
   is_published boolean not null default false,
   updated_at timestamptz not null default now()
 );
