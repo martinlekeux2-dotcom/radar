@@ -414,7 +414,7 @@ function ArticleTable({ articles, compact = false, onEdit, onDelete }) {
   );
 }
 
-function MediaUploadControl({ kind, onUploaded, onUploadingChange }) {
+function MediaUploadControl({ kind, onUploaded, onUploadingChange, label }) {
   const [uploading, setUploading] = useState(false);
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState("");
@@ -440,7 +440,7 @@ function MediaUploadControl({ kind, onUploaded, onUploadingChange }) {
   return (
     <div className="admin-upload-control">
       <label>
-        Importer {kind === "video" ? "une vidéo verticale (1 Go max, limite Supabase appliquée)" : "une image (20 Mo max)"}
+        {label ?? `Importer ${kind === "video" ? "une vidéo verticale (1 Go max, limite Supabase appliquée)" : "une image (20 Mo max)"}`}
         <input accept={kind === "video" ? "video/mp4,video/webm,video/quicktime" : "image/jpeg,image/png,image/webp"} disabled={uploading} onChange={handleUpload} type="file" />
       </label>
       {kind === "video" && (
@@ -569,6 +569,8 @@ function ArticleEditor({ article, onClose, onSave, busy, error }) {
   const [slugTouched, setSlugTouched] = useState(Boolean(article.id));
   const [summaryBusy, setSummaryBusy] = useState(false);
   const [summaryError, setSummaryError] = useState("");
+  const [imagePasteBusy, setImagePasteBusy] = useState(false);
+  const [imagePasteError, setImagePasteError] = useState("");
   const [uploadCount, setUploadCount] = useState(0);
   const contentRef = useRef(null);
   const excerptRef = useRef(null);
@@ -665,28 +667,67 @@ function ArticleEditor({ article, onClose, onSave, busy, error }) {
     });
   }
 
-  function insertImage(url) {
+  function insertImage(url, rangeStart, rangeEnd) {
     const textarea = contentRef.current;
-    const content = form.content ?? "";
-    const selectionStart = textarea?.selectionStart ?? content.length;
-    const before = content.slice(0, selectionStart);
-    const after = content.slice(selectionStart);
-    const prefix = before && !before.endsWith("\n") ? "\n" : "";
-    const description = "Légende de la photo";
+    const requestedStart = rangeStart ?? textarea?.selectionStart ?? 0;
+    const requestedEnd = rangeEnd ?? textarea?.selectionEnd ?? requestedStart;
+    const description = "Description de l’illustration";
     const markdown = `![${description}](${url})`;
-    const suffix = after && !after.startsWith("\n") ? "\n" : "";
-    const inserted = `${prefix}${markdown}${suffix}`;
+    let descriptionStart = 0;
 
-    setForm((current) => ({
-      ...current,
-      content: `${before}${inserted}${after}`,
-    }));
+    setForm((current) => {
+      const content = current.content ?? "";
+      const selectionStart = Math.min(requestedStart, content.length);
+      const selectionEnd = Math.max(selectionStart, Math.min(requestedEnd, content.length));
+      const before = content.slice(0, selectionStart);
+      const after = content.slice(selectionEnd);
+      const prefix = before && !before.endsWith("\n") ? "\n" : "";
+      const suffix = after && !after.startsWith("\n") ? "\n" : "";
+      const inserted = `${prefix}${markdown}${suffix}`;
+      descriptionStart = selectionStart + prefix.length + 2;
+
+      return {
+        ...current,
+        content: `${before}${inserted}${after}`,
+      };
+    });
     requestAnimationFrame(() => {
       if (!textarea) return;
-      const descriptionStart = selectionStart + prefix.length + 2;
       textarea.focus();
       textarea.setSelectionRange(descriptionStart, descriptionStart + description.length);
     });
+  }
+
+  async function handleContentPaste(event) {
+    const clipboardItems = Array.from(event.clipboardData.items);
+    const clipboardImage = clipboardItems
+      .find((item) => item.type.startsWith("image/"))
+      ?.getAsFile();
+    const file = clipboardImage
+      ?? Array.from(event.clipboardData.files).find((item) => item.type.startsWith("image/"));
+    if (!file) return;
+
+    event.preventDefault();
+    setImagePasteError("");
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      setImagePasteError("Le graphique copié doit être au format PNG, JPEG ou WebP. Vous pouvez aussi l’enregistrer puis l’importer.");
+      return;
+    }
+
+    const textarea = event.currentTarget;
+    const selectionStart = textarea.selectionStart;
+    const selectionEnd = textarea.selectionEnd;
+    setImagePasteBusy(true);
+    onUploadingChange(true);
+    try {
+      const url = await uploadMedia(file, "image", () => {});
+      insertImage(url, selectionStart, selectionEnd);
+    } catch (pasteError) {
+      setImagePasteError(pasteError instanceof Error ? pasteError.message : "Impossible d’importer le graphique copié.");
+    } finally {
+      setImagePasteBusy(false);
+      onUploadingChange(false);
+    }
   }
 
   return (
@@ -793,9 +834,25 @@ function ArticleEditor({ article, onClose, onSave, busy, error }) {
               <button onClick={() => insertFormatting("\n## ", "\n")} type="button"><Heading2 size={16} /> Intertitre</button>
               <button onClick={() => insertFormatting("\n> ", "\n")} type="button"><Quote size={16} /> Exergue</button>
             </div>
-            <MediaUploadControl kind="image" onUploaded={insertImage} onUploadingChange={onUploadingChange} />
-            <textarea className="admin-content-field" id="article-content" name="content" onChange={updateField} ref={contentRef} rows={10} value={form.content ?? ""} />
-            <p className="admin-muted">Importez une photo pour l’insérer dans l’article. Le texte sélectionné sert de texte alternatif et de légende sous la photo.</p>
+            <MediaUploadControl
+              kind="image"
+              label="Importer une image ou un graphique dans l’article (20 Mo max)"
+              onUploaded={insertImage}
+              onUploadingChange={onUploadingChange}
+            />
+            <textarea
+              className="admin-content-field"
+              id="article-content"
+              name="content"
+              onChange={updateField}
+              onPaste={handleContentPaste}
+              ref={contentRef}
+              rows={10}
+              value={form.content ?? ""}
+            />
+            <p className="admin-muted">Vous pouvez aussi copier une image ou un graphique puis le coller ici. La description ajoutée sera utilisée comme texte alternatif et affichée comme légende.</p>
+            {imagePasteBusy && <p className="admin-muted" role="status">Import du graphique copié…</p>}
+            {imagePasteError && <p className="admin-alert" role="alert">{imagePasteError}</p>}
           </div>
           <div className="admin-form-wide admin-excerpt-field">
             <label htmlFor="article-callout">Encadré en fin d’article</label>
