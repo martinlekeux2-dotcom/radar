@@ -1,8 +1,31 @@
+export function isSafeLinkUrl(url) {
+  if (typeof url !== "string") return false;
+  const value = url.trim();
+
+  if (value.startsWith("#")) return true;
+  if (/^\/(?![/\\])/.test(value)) {
+    return !/[\\\u0000-\u001f]/.test(value);
+  }
+
+  try {
+    const parsed = new URL(value);
+    if (parsed.protocol === "http:" || parsed.protocol === "https:") return Boolean(parsed.hostname);
+    if (parsed.protocol === "mailto:" || parsed.protocol === "tel:") return Boolean(parsed.pathname);
+    return false;
+  } catch {
+    return false;
+  }
+}
+
 export function renderInlineMarkdown(text) {
-  return text.split(/(!\[[^\]]*\]\(https?:\/\/[^)\s]+\)|\*\*[^*]+\*\*|\*[^*]+\*)/gi).map((part, index) => {
+  return text.split(/(!\[[^\]]*\]\(https?:\/\/[^)\s]+\)|\[[^\]]+\]\([^)]+\)|\*\*[^*]+\*\*|\*[^*]+\*)/gi).map((part, index) => {
     const image = part.match(/^!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)$/i);
     if (image) {
       return <img alt={image[1]} decoding="async" key={index} loading="lazy" src={image[2]} />;
+    }
+    const link = part.match(/^\[([^\]]+)\]\(([^)\s]+)\)$/);
+    if (link && isSafeLinkUrl(link[2])) {
+      return <a href={link[2]} key={index}>{link[1]}</a>;
     }
     if (part.startsWith("**") && part.endsWith("**")) {
       return <strong key={index}>{part.slice(2, -2)}</strong>;

@@ -18,6 +18,7 @@ import {
   FileText,
   Heading2,
   Italic,
+  Link2,
   LayoutDashboard,
   LoaderCircle,
   LogOut,
@@ -40,6 +41,7 @@ import {
 import { getSupabaseClient } from "../../src/lib/supabase";
 import { actuCategories, actuRegions } from "../../src/lib/actu-rss-config";
 import { mainMenuSections, quickInfoIcons, slugifyContent } from "../../src/lib/content-config";
+import { isSafeLinkUrl } from "../components/article-content";
 import {
   LIVE_TITLE_COLOR_BLACK,
   LIVE_TITLE_COLOR_RED,
@@ -638,6 +640,30 @@ function ArticleEditor({ article, onClose, onSave, busy, error }) {
     });
   }
 
+  function insertLink() {
+    const textarea = contentRef.current;
+    if (!textarea) return;
+
+    const { selectionStart, selectionEnd } = textarea;
+    const selected = form.content.slice(selectionStart, selectionEnd) || "texte du lien";
+    const url = window.prompt("Adresse du lien (URL HTTP ou HTTPS, chemin interne ou adresse e-mail) :");
+    if (url === null) return;
+
+    const trimmedUrl = url.trim();
+    if (!isSafeLinkUrl(trimmedUrl)) {
+      window.alert("Saisissez une URL HTTP ou HTTPS, un chemin interne, une ancre, une adresse e-mail ou un numéro de téléphone valide.");
+      return;
+    }
+
+    const replacement = `[${selected}](${trimmedUrl})`;
+    const content = `${form.content.slice(0, selectionStart)}${replacement}${form.content.slice(selectionEnd)}`;
+    setForm((current) => ({ ...current, content }));
+    requestAnimationFrame(() => {
+      textarea.focus();
+      textarea.setSelectionRange(selectionStart + 1, selectionStart + 1 + selected.length);
+    });
+  }
+
   function insertImage(url) {
     const textarea = contentRef.current;
     const content = form.content ?? "";
@@ -762,6 +788,7 @@ function ArticleEditor({ article, onClose, onSave, busy, error }) {
             <div className="admin-format-toolbar" aria-label="Mise en forme du texte">
               <button aria-label="Gras" onClick={() => insertFormatting("**")} type="button"><Bold size={16} /></button>
               <button aria-label="Italique" onClick={() => insertFormatting("*")} type="button"><Italic size={16} /></button>
+              <button aria-label="Ajouter un lien" onClick={insertLink} type="button"><Link2 size={16} /> Lien</button>
               <button onClick={() => insertFormatting("\n## ", "\n")} type="button"><Heading2 size={16} /> Intertitre</button>
               <button onClick={() => insertFormatting("\n> ", "\n")} type="button"><Quote size={16} /> Exergue</button>
             </div>

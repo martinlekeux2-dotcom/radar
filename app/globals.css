@@ -5436,6 +5436,12 @@ a {
   margin: 0 0 20px;
 }
 
+.article-body a {
+  color: var(--color-radar-green);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .article-body .article-image {
   margin: 28px 0;
 }
