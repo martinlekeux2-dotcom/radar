@@ -5437,7 +5437,7 @@ a {
 }
 
 .article-body a {
-  color: var(--color-radar-green);
+  color: #356a80;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
