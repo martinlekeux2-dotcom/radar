@@ -39,6 +39,13 @@ export default async function ArticlePage({ params }) {
           </figure>
         )}
         <ArticleContent content={article.content} />
+        {article.callout && (
+          <aside className="article-callout">
+            {article.callout.split(/\n{2,}/).filter((paragraph) => paragraph.trim()).map((paragraph, index) => (
+              <p key={index}>{renderInlineMarkdown(paragraph.trim())}</p>
+            ))}
+          </aside>
+        )}
       </article>
     </main>
   );

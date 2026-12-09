@@ -9,6 +9,7 @@ function validateArticle(body) {
   const slug = typeof body.slug === "string" ? body.slug.trim() : "";
   const location = typeof body.location === "string" ? body.location.trim() : "";
   const content = typeof body.content === "string" ? body.content : "";
+  const callout = typeof body.callout === "string" ? body.callout.trim() : "";
   const excerpt = typeof body.excerpt === "string" ? body.excerpt.trim() : "";
   const status = body.status;
   const menuSection = typeof body.menu_section === "string" ? body.menu_section.trim() : "";
@@ -60,6 +61,7 @@ function validateArticle(body) {
       slug,
       category,
       content,
+      callout: callout || null,
       excerpt: excerpt || null,
       location: location || null,
       show_on_home: showOnHome,
@@ -121,7 +123,7 @@ export async function GET(request) {
   return withAdmin(request, async ({ db }) => {
     const { data, error } = await db
       .from("articles")
-      .select("id, title, slug, excerpt, content, category, location, author_name, cover_image_url, cover_image_caption, tags, status, published_at, created_at, updated_at, show_on_home, featured_on_home, show_as_reportage, menu_section")
+      .select("id, title, slug, excerpt, content, callout, category, location, author_name, cover_image_url, cover_image_caption, tags, status, published_at, created_at, updated_at, show_on_home, featured_on_home, show_as_reportage, menu_section")
       .order("updated_at", { ascending: false });
 
     if (error) {

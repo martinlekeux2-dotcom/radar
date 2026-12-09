@@ -5497,6 +5497,24 @@ a {
   line-height: 1.35;
 }
 
+.article-callout {
+  margin: 28px 0;
+  border: 1px solid #f0dfb8;
+  border-left: 5px solid #c38322;
+  border-radius: 12px;
+  background: #fff7e6;
+  padding: 18px 22px;
+  color: #433b2d;
+}
+
+.article-callout p {
+  margin-bottom: 12px;
+}
+
+.article-callout p:last-child {
+  margin-bottom: 0;
+}
+
 .admin-upload-control {
   display: grid;
   gap: 8px;

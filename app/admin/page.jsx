@@ -88,6 +88,7 @@ const emptyArticle = {
   author_name: "",
   excerpt: "",
   content: "",
+  callout: "",
   location: "",
   cover_image_url: "",
   cover_image_caption: "",
@@ -795,6 +796,11 @@ function ArticleEditor({ article, onClose, onSave, busy, error }) {
             <MediaUploadControl kind="image" onUploaded={insertImage} onUploadingChange={onUploadingChange} />
             <textarea className="admin-content-field" id="article-content" name="content" onChange={updateField} ref={contentRef} rows={10} value={form.content ?? ""} />
             <p className="admin-muted">Importez une photo pour l’insérer dans l’article. Le texte sélectionné sert de texte alternatif et de légende sous la photo.</p>
+          </div>
+          <div className="admin-form-wide admin-excerpt-field">
+            <label htmlFor="article-callout">Encadré en fin d’article</label>
+            <textarea id="article-callout" name="callout" onChange={updateField} rows={4} value={form.callout ?? ""} />
+            <p className="admin-muted">Ce texte sera affiché dans un encadré coloré après le corps de l’article. Laissez vide si vous n’en avez pas besoin.</p>
           </div>
         </div>
         {error && <p className="admin-alert" role="alert">{error}</p>}

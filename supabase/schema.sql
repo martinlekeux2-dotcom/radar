@@ -6,6 +6,7 @@ create table if not exists public.articles (
   slug text not null unique,
   excerpt text,
   content text not null default '',
+  callout text,
   category text not null,
   location text,
   cover_image_url text,
@@ -28,6 +29,8 @@ alter table public.articles
   add column if not exists menu_section text;
 alter table public.articles
   add column if not exists cover_image_caption text;
+alter table public.articles
+  add column if not exists callout text;
 alter table public.articles
   add column if not exists show_as_reportage boolean not null default false;
 
