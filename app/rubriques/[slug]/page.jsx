@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { articles as exampleArticles } from "../../lib/articles";
 import { mainMenuSections, slugifyContent } from "../../../src/lib/content-config";
 import { getPublishedArticles } from "../../../src/lib/public-content";
+import { formatArticleDate } from "../../../src/lib/date-format";
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
@@ -45,7 +46,10 @@ export default async function RubriquePage({ params }) {
                 />
               )}
               <div className="rubrique-feature-content">
-                <p className="eyebrow">{article.category}{article.published_at ? ` · ${new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium", timeZone: "Europe/Paris" }).format(new Date(article.published_at))}` : ""}</p>
+                <p className="eyebrow">
+                  {article.category}
+                  {article.published_at && <> · <time dateTime={article.published_at}>{formatArticleDate(article.published_at)}</time></>}
+                </p>
                 <h2>{article.title}</h2>
                 <p>{article.excerpt}</p>
                 <Link className="rubrique-feature-link" href={article.slug ? `/articles/${article.slug}` : `/#${article.id}`}>

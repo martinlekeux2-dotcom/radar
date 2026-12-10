@@ -3,6 +3,7 @@ import { ArrowLeft } from "lucide-react";
 import { notFound } from "next/navigation";
 import ArticleContent, { renderInlineMarkdown } from "../../components/article-content";
 import { getPublishedArticle } from "../../../src/lib/public-content";
+import { formatArticleDate } from "../../../src/lib/date-format";
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
@@ -30,7 +31,9 @@ export default async function ArticlePage({ params }) {
         {article.excerpt && <p className="article-excerpt">{renderInlineMarkdown(article.excerpt)}</p>}
         <p className="article-byline">
           {article.author_name ? `Par ${article.author_name} · ` : ""}
-          {article.published_at ? new Intl.DateTimeFormat("fr-FR", { dateStyle: "long", timeZone: "Europe/Paris" }).format(new Date(article.published_at)) : ""}
+          {article.published_at && (
+            <time dateTime={article.published_at}>{formatArticleDate(article.published_at)}</time>
+          )}
         </p>
         {article.cover_image_url && (
           <figure className="article-cover-figure">

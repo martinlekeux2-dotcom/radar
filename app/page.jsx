@@ -13,6 +13,7 @@ import WeatherCard from "./components/weather-card";
 import { articles } from "./lib/articles";
 import { reportages as fallbackReportages } from "./lib/reportages";
 import { renderInlineMarkdown } from "./components/article-content";
+import { formatArticleDate } from "../src/lib/date-format";
 import {
   getDailyFact,
   getPublishedArticles,
@@ -85,7 +86,7 @@ function formatEventDate(value) {
 
 function formatArticleTime(value) {
   if (!value) return "À l’instant";
-  return new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium", timeZone: "Europe/Paris" }).format(new Date(value));
+  return formatArticleDate(value);
 }
 
 function SectionHeading({ kicker, title, href = "#en-direct", linkLabel = "Tout voir" }) {
@@ -207,6 +208,9 @@ export default async function Home({ searchParams }) {
                   <>
                     <h1 className="briefing-card-title">{featuredArticle.title}</h1>
                     <p className="briefing-card-copy">{featuredArticle.excerpt ? renderInlineMarkdown(featuredArticle.excerpt) : formatArticleTime(featuredArticle.published_at)}</p>
+                    {featuredArticle.excerpt && featuredArticle.published_at && (
+                      <p className="latest-story-time mt-2">{formatArticleTime(featuredArticle.published_at)}</p>
+                    )}
                     <Link className="briefing-card-link" href={featuredArticle.slug ? `/articles/${featuredArticle.slug}` : `/#${featuredArticle.id}`}>
                       Suivre l’actualité <ArrowUpRight size={14} aria-hidden="true" />
                     </Link>
@@ -258,7 +262,7 @@ export default async function Home({ searchParams }) {
                         {index === 0 && !query && <span className="latest-story-new">Nouveau</span>}
                       </div>
                       <div className="latest-story-content">
-                        <p className="latest-story-time">{article.time || formatArticleTime(article.published_at)}</p>
+                        <p className="latest-story-time">{article.published_at ? formatArticleTime(article.published_at) : article.time || "À l’instant"}</p>
                         <h3>{article.title}</h3>
                         <p className="latest-story-excerpt">{renderInlineMarkdown(article.excerpt || "")}</p>
                       </div>
