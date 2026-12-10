@@ -42,6 +42,15 @@ export default async function ArticlePage({ params }) {
           </figure>
         )}
         <ArticleContent content={article.content} />
+        {(article.video_url_1 || article.video_url_2) && (
+          <div className="article-videos">
+            {[article.video_url_1, article.video_url_2].filter(Boolean).map((videoUrl) => (
+              <figure className="article-video" key={videoUrl}>
+                <video controls playsInline preload="metadata" src={videoUrl}>Votre navigateur ne peut pas lire cette vidéo.</video>
+              </figure>
+            ))}
+          </div>
+        )}
         {article.callout && (
           <aside className="article-callout">
             {article.callout.split(/\n{2,}/).filter((paragraph) => paragraph.trim()).map((paragraph, index) => (

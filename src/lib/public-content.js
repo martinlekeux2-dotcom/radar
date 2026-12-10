@@ -200,7 +200,7 @@ export async function getPublishedArticle(slug) {
 
   const { data, error } = await client
     .from("articles")
-    .select("id, title, slug, excerpt, content, callout, category, location, author_name, cover_image_url, cover_image_caption, published_at")
+    .select("id, title, slug, excerpt, content, callout, video_url_1, video_url_2, category, location, author_name, cover_image_url, cover_image_caption, published_at")
     .eq("status", "published")
     .eq("slug", slug)
     .maybeSingle();

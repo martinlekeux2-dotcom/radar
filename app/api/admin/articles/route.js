@@ -10,6 +10,8 @@ function validateArticle(body) {
   const location = typeof body.location === "string" ? body.location.trim() : "";
   const content = typeof body.content === "string" ? body.content : "";
   const callout = typeof body.callout === "string" ? body.callout.trim() : "";
+  const videoUrl1 = typeof body.video_url_1 === "string" ? body.video_url_1.trim() : "";
+  const videoUrl2 = typeof body.video_url_2 === "string" ? body.video_url_2.trim() : "";
   const excerpt = typeof body.excerpt === "string" ? body.excerpt.trim() : "";
   const status = body.status;
   const menuSection = typeof body.menu_section === "string" ? body.menu_section.trim() : "";
@@ -54,6 +56,12 @@ function validateArticle(body) {
   if (coverImageUrl && !isHttpUrl(coverImageUrl)) {
     return { error: "L’image de couverture doit utiliser une URL HTTP ou HTTPS valide." };
   }
+  if (videoUrl1 && !isHttpUrl(videoUrl1)) {
+    return { error: "La première vidéo doit utiliser une URL HTTP ou HTTPS valide." };
+  }
+  if (videoUrl2 && !isHttpUrl(videoUrl2)) {
+    return { error: "La deuxième vidéo doit utiliser une URL HTTP ou HTTPS valide." };
+  }
 
   return {
     article: {
@@ -62,6 +70,8 @@ function validateArticle(body) {
       category,
       content,
       callout: callout || null,
+      video_url_1: videoUrl1 || null,
+      video_url_2: videoUrl2 || null,
       excerpt: excerpt || null,
       location: location || null,
       show_on_home: showOnHome,
@@ -123,7 +133,7 @@ export async function GET(request) {
   return withAdmin(request, async ({ db }) => {
     const { data, error } = await db
       .from("articles")
-      .select("id, title, slug, excerpt, content, callout, category, location, author_name, cover_image_url, cover_image_caption, tags, status, published_at, created_at, updated_at, show_on_home, featured_on_home, show_as_reportage, menu_section")
+      .select("id, title, slug, excerpt, content, callout, video_url_1, video_url_2, category, location, author_name, cover_image_url, cover_image_caption, tags, status, published_at, created_at, updated_at, show_on_home, featured_on_home, show_as_reportage, menu_section")
       .order("updated_at", { ascending: false });
 
     if (error) {

@@ -89,6 +89,8 @@ const emptyArticle = {
   excerpt: "",
   content: "",
   callout: "",
+  video_url_1: "",
+  video_url_2: "",
   location: "",
   cover_image_url: "",
   cover_image_caption: "",
@@ -858,6 +860,14 @@ function ArticleEditor({ article, onClose, onSave, busy, error }) {
             <label htmlFor="article-callout">Encadré en fin d’article</label>
             <textarea id="article-callout" name="callout" onChange={updateField} rows={4} value={form.callout ?? ""} />
             <p className="admin-muted">Ce texte sera affiché dans un encadré coloré après le corps de l’article. Laissez vide si vous n’en avez pas besoin.</p>
+          </div>
+          <div className="admin-form-wide admin-article-videos">
+            <h3>Vidéos de l’article</h3>
+            <p className="admin-muted">Ajoutez jusqu’à deux vidéos verticales. Elles seront affichées après le corps de l’article.</p>
+            <label>Vidéo 1 (URL)<input name="video_url_1" onChange={updateField} type="url" value={form.video_url_1 ?? ""} /></label>
+            <div><MediaUploadControl kind="video" onUploaded={(url) => setForm((current) => ({ ...current, video_url_1: url }))} onUploadingChange={onUploadingChange} /></div>
+            <label>Vidéo 2 (URL)<input name="video_url_2" onChange={updateField} type="url" value={form.video_url_2 ?? ""} /></label>
+            <div><MediaUploadControl kind="video" onUploaded={(url) => setForm((current) => ({ ...current, video_url_2: url }))} onUploadingChange={onUploadingChange} /></div>
           </div>
         </div>
         {error && <p className="admin-alert" role="alert">{error}</p>}

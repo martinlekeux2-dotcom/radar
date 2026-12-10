@@ -1134,6 +1134,31 @@ a {
   gap: 8px;
 }
 
+.admin-article-videos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 4px;
+  border: 1px solid #e2dfd8;
+  border-radius: 12px;
+  background: #faf9f7;
+  padding: 16px;
+}
+
+.admin-article-videos h3,
+.admin-article-videos > .admin-muted {
+  grid-column: 1 / -1;
+}
+
+.admin-article-videos h3 {
+  margin: 0;
+  font-size: 14px;
+}
+
+.admin-article-videos > .admin-muted {
+  margin: -4px 0 2px;
+}
+
 .admin-live-question-reply label {
   font-size: 12px;
   font-weight: 800;
@@ -3017,6 +3042,15 @@ a {
 
   .admin-form-wide {
     grid-column: auto;
+  }
+
+  .admin-article-videos {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-article-videos h3,
+  .admin-article-videos > .admin-muted {
+    grid-column: 1;
   }
 }
 
@@ -5513,6 +5547,34 @@ a {
 
 .article-callout p:last-child {
   margin-bottom: 0;
+}
+
+.article-videos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 28px 0;
+}
+
+.article-video {
+  margin: 0;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #101010;
+}
+
+.article-video video {
+  display: block;
+  width: 100%;
+  max-height: 620px;
+  background: #101010;
+  object-fit: contain;
+}
+
+@media (max-width: 700px) {
+  .article-videos {
+    grid-template-columns: 1fr;
+  }
 }
 
 .admin-upload-control {
