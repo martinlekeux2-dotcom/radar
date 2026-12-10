@@ -155,8 +155,8 @@ export default async function DirectPage() {
             <span className="live-radar-icon" aria-hidden="true"><span /></span>
             <span>LIVE terminé</span>
           </div>
-          <time className="direct-time" dateTime={liveUpdateTimestamp}>
-            Dernière mise à jour : {formatLiveTime(liveUpdateTimestamp)}
+          <time className="direct-time" dateTime="2026-12-10T19:00:00+01:00">
+            Dernière mise à jour le 10 décembre à 19:00
           </time>
           <h1>{normalizeLiveQuotes(liveUpdate.title)}</h1>
           {liveUpdate.copy && <p className="direct-intro">{normalizeLiveQuotes(liveUpdate.copy)}</p>}
