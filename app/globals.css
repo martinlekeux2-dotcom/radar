@@ -5480,6 +5480,10 @@ a {
   margin: 28px 0;
 }
 
+.article-body > .article-video {
+  margin: 28px 0;
+}
+
 .article-body .article-image img,
 .article-body p img {
   display: block;

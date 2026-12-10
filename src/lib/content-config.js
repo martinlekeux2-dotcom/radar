@@ -15,6 +15,11 @@ export const quickInfoIcons = [
   { value: "energy", label: "Énergie" },
 ];
 
+export const articleVideoMarkers = {
+  1: "[[video_1]]",
+  2: "[[video_2]]",
+};
+
 export function slugifyContent(value) {
   return value
     .normalize("NFD")

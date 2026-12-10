@@ -40,7 +40,7 @@ import {
 } from "lucide-react";
 import { getSupabaseClient } from "../../src/lib/supabase";
 import { actuCategories, actuRegions } from "../../src/lib/actu-rss-config";
-import { mainMenuSections, quickInfoIcons, slugifyContent } from "../../src/lib/content-config";
+import { articleVideoMarkers, mainMenuSections, quickInfoIcons, slugifyContent } from "../../src/lib/content-config";
 import { isSafeLinkUrl } from "../components/article-content";
 import {
   LIVE_TITLE_COLOR_BLACK,
@@ -101,6 +101,11 @@ const emptyArticle = {
   menu_section: "",
   status: "draft",
 };
+
+function hasArticleVideoMarker(content, videoNumber) {
+  const marker = articleVideoMarkers[videoNumber];
+  return String(content ?? "").split(/\r?\n/).some((line) => line.trim() === marker);
+}
 
 async function adminRequest(path, { method = "GET", body } = {}) {
   const supabase = getSupabaseClient();
@@ -604,7 +609,7 @@ function ArticleEditor({ article, onClose, onSave, busy, error }) {
     try {
       const result = await adminRequest("articles/summarize", {
         method: "POST",
-        body: { title: form.title, content: form.content },
+        body: { title: form.title, content: String(form.content ?? "").replace(/^\[\[video_[12]\]\]\s*$/gm, "") },
       });
       setForm((current) => ({ ...current, excerpt: result.summary }));
     } catch (requestError) {
@@ -626,6 +631,40 @@ function ArticleEditor({ article, onClose, onSave, busy, error }) {
     requestAnimationFrame(() => {
       textarea.focus();
       textarea.setSelectionRange(selectionStart + prefix.length, selectionStart + prefix.length + selected.length);
+    });
+  }
+
+  function insertVideoMarker(videoNumber) {
+    const textarea = contentRef.current;
+    if (!textarea) return;
+
+    let content = form.content ?? "";
+    let { selectionStart, selectionEnd } = textarea;
+    const marker = articleVideoMarkers[videoNumber];
+    const existingMarkerStart = content.indexOf(marker);
+    if (existingMarkerStart !== -1) {
+      let removalStart = existingMarkerStart;
+      let removalEnd = existingMarkerStart + marker.length;
+      if (content[removalEnd] === "\r") removalEnd += 1;
+      if (content[removalEnd] === "\n") removalEnd += 1;
+      else if (removalStart > 0 && content[removalStart - 1] === "\n") removalStart -= 1;
+
+      const removedBefore = (position) => Math.max(0, Math.min(position, removalEnd) - removalStart);
+      selectionStart -= removedBefore(selectionStart);
+      selectionEnd -= removedBefore(selectionEnd);
+      content = `${content.slice(0, removalStart)}${content.slice(removalEnd)}`;
+    }
+
+    const before = content.slice(0, selectionStart);
+    const after = content.slice(selectionEnd);
+    const prefix = before && !before.endsWith("\n") ? "\n" : "";
+    const suffix = after && !after.startsWith("\n") ? "\n" : "";
+    const nextContent = `${before}${prefix}${marker}${suffix}${after}`;
+    const cursorPosition = selectionStart + prefix.length + marker.length;
+    setForm((current) => ({ ...current, content: nextContent }));
+    requestAnimationFrame(() => {
+      textarea.focus();
+      textarea.setSelectionRange(cursorPosition, cursorPosition);
     });
   }
 
@@ -835,7 +874,14 @@ function ArticleEditor({ article, onClose, onSave, busy, error }) {
               <button aria-label="Ajouter un lien" onClick={insertLink} type="button"><Link2 size={16} /> Lien</button>
               <button onClick={() => insertFormatting("\n## ", "\n")} type="button"><Heading2 size={16} /> Intertitre</button>
               <button onClick={() => insertFormatting("\n> ", "\n")} type="button"><Quote size={16} /> Exergue</button>
+              <button onClick={() => insertVideoMarker(1)} type="button">
+                <Clapperboard size={16} /> {hasArticleVideoMarker(form.content, 1) ? "Déplacer vidéo 1" : "Insérer vidéo 1"}
+              </button>
+              <button onClick={() => insertVideoMarker(2)} type="button">
+                <Clapperboard size={16} /> {hasArticleVideoMarker(form.content, 2) ? "Déplacer vidéo 2" : "Insérer vidéo 2"}
+              </button>
             </div>
+            <p className="admin-muted">Placez le curseur dans le texte puis insérez une vidéo. Si elle est déjà placée, le bouton la déplace. Sans repère, elle reste affichée après le texte.</p>
             <MediaUploadControl
               kind="image"
               label="Importer une image ou un graphique dans l’article (20 Mo max)"
@@ -863,7 +909,7 @@ function ArticleEditor({ article, onClose, onSave, busy, error }) {
           </div>
           <div className="admin-form-wide admin-article-videos">
             <h3>Vidéos de l’article</h3>
-            <p className="admin-muted">Collez une URL YouTube (y compris un Short) ou importez un fichier vidéo vertical. Les vidéos apparaîtront après le corps de l’article.</p>
+            <p className="admin-muted">Collez une URL YouTube (y compris un Short) ou importez un fichier vidéo vertical, puis choisissez son emplacement dans le corps du texte.</p>
             <label>Vidéo 1 (URL)<input name="video_url_1" onChange={updateField} type="url" value={form.video_url_1 ?? ""} /></label>
             <div><MediaUploadControl kind="video" onUploaded={(url) => setForm((current) => ({ ...current, video_url_1: url }))} onUploadingChange={onUploadingChange} /></div>
             <label>Vidéo 2 (URL)<input name="video_url_2" onChange={updateField} type="url" value={form.video_url_2 ?? ""} /></label>

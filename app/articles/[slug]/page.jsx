@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import ArticleContent, { renderInlineMarkdown } from "../../components/article-content";
 import { getPublishedArticle } from "../../../src/lib/public-content";
 import { formatArticleDate } from "../../../src/lib/date-format";
-import { getYouTubeVideoId } from "../../../src/lib/content-config";
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
@@ -42,30 +41,11 @@ export default async function ArticlePage({ params }) {
             {article.cover_image_caption && <figcaption>{article.cover_image_caption}</figcaption>}
           </figure>
         )}
-        <ArticleContent content={article.content} />
-        {(article.video_url_1 || article.video_url_2) && (
-          <div className="article-videos">
-            {[article.video_url_1, article.video_url_2].filter(Boolean).map((videoUrl) => {
-              const youtubeVideoId = getYouTubeVideoId(videoUrl);
-              return (
-                <figure className="article-video" key={videoUrl}>
-                  {youtubeVideoId ? (
-                    <iframe
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                      allowFullScreen
-                      loading="lazy"
-                      referrerPolicy="strict-origin-when-cross-origin"
-                      src={`https://www.youtube-nocookie.com/embed/${youtubeVideoId}?playsinline=1`}
-                      title={`Vidéo YouTube de l’article : ${article.title}`}
-                    />
-                  ) : (
-                    <video controls playsInline preload="metadata" src={videoUrl}>Votre navigateur ne peut pas lire cette vidéo.</video>
-                  )}
-                </figure>
-              );
-            })}
-          </div>
-        )}
+        <ArticleContent
+          articleTitle={article.title}
+          content={article.content}
+          videoUrls={[article.video_url_1, article.video_url_2]}
+        />
         {article.callout && (
           <aside className="article-callout">
             {article.callout.split(/\n{2,}/).filter((paragraph) => paragraph.trim()).map((paragraph, index) => (

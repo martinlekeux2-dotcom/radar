@@ -1,3 +1,5 @@
+import { getYouTubeVideoId } from "../../src/lib/content-config";
+
 export function isSafeLinkUrl(url) {
   if (typeof url !== "string") return false;
   const value = url.trim();
@@ -37,8 +39,31 @@ export function renderInlineMarkdown(text) {
   });
 }
 
-export default function ArticleContent({ content }) {
+function ArticleVideo({ url, title }) {
+  if (!url) return null;
+
+  const youtubeVideoId = getYouTubeVideoId(url);
+  return (
+    <figure className="article-video">
+      {youtubeVideoId ? (
+        <iframe
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          allowFullScreen
+          loading="lazy"
+          referrerPolicy="strict-origin-when-cross-origin"
+          src={`https://www.youtube-nocookie.com/embed/${youtubeVideoId}?playsinline=1`}
+          title={title}
+        />
+      ) : (
+        <video controls playsInline preload="metadata" src={url}>Votre navigateur ne peut pas lire cette vidéo.</video>
+      )}
+    </figure>
+  );
+}
+
+export default function ArticleContent({ content, videoUrls = [], articleTitle = "Article" }) {
   const blocks = [];
+  const positionedVideos = new Set();
   let paragraph = [];
 
   function flushParagraph() {
@@ -55,12 +80,18 @@ export default function ArticleContent({ content }) {
 
     const heading = line.match(/^(#{1,3})\s+(.+)$/);
     const image = line.match(/^!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)$/i);
+    const video = line.trim().match(/^\[\[video_(1|2)\]\]$/);
     if (heading) {
       flushParagraph();
       blocks.push({ type: `h${heading[1].length}`, text: heading[2] });
     } else if (image) {
       flushParagraph();
       blocks.push({ type: "image", alt: image[1], src: image[2] });
+    } else if (video) {
+      flushParagraph();
+      const position = Number(video[1]);
+      positionedVideos.add(position);
+      blocks.push({ type: "video", position });
     } else if (line.startsWith(">")) {
       flushParagraph();
       blocks.push({ type: "quote", text: line.replace(/^>\s?/, "") });
@@ -71,22 +102,42 @@ export default function ArticleContent({ content }) {
   flushParagraph();
 
   return (
-    <div className="article-body">
-      {blocks.map((block, index) => {
-        if (block.type === "image") {
-          return (
-            <figure className="article-image" key={index}>
-              <img alt={block.alt} decoding="async" loading="lazy" src={block.src} />
-              {block.alt && <figcaption>{block.alt}</figcaption>}
-            </figure>
-          );
-        }
-        if (block.type === "quote") return <blockquote key={index}>{renderInlineMarkdown(block.text)}</blockquote>;
-        if (block.type === "h1") return <h2 key={index}>{renderInlineMarkdown(block.text)}</h2>;
-        if (block.type === "h2") return <h3 key={index}>{renderInlineMarkdown(block.text)}</h3>;
-        if (block.type === "h3") return <h4 key={index}>{renderInlineMarkdown(block.text)}</h4>;
-        return <p key={index}>{renderInlineMarkdown(block.text)}</p>;
-      })}
-    </div>
+    <>
+      <div className="article-body">
+        {blocks.map((block, index) => {
+          if (block.type === "image") {
+            return (
+              <figure className="article-image" key={index}>
+                <img alt={block.alt} decoding="async" loading="lazy" src={block.src} />
+                {block.alt && <figcaption>{block.alt}</figcaption>}
+              </figure>
+            );
+          }
+          if (block.type === "video") {
+            return (
+              <ArticleVideo
+                key={index}
+                title={`Vidéo ${block.position} : ${articleTitle}`}
+                url={videoUrls[block.position - 1]}
+              />
+            );
+          }
+          if (block.type === "quote") return <blockquote key={index}>{renderInlineMarkdown(block.text)}</blockquote>;
+          if (block.type === "h1") return <h2 key={index}>{renderInlineMarkdown(block.text)}</h2>;
+          if (block.type === "h2") return <h3 key={index}>{renderInlineMarkdown(block.text)}</h3>;
+          if (block.type === "h3") return <h4 key={index}>{renderInlineMarkdown(block.text)}</h4>;
+          return <p key={index}>{renderInlineMarkdown(block.text)}</p>;
+        })}
+      </div>
+      {videoUrls.some((url, index) => url && !positionedVideos.has(index + 1)) && (
+        <div className="article-videos">
+          {videoUrls.map((url, index) => (
+            url && !positionedVideos.has(index + 1)
+              ? <ArticleVideo key={`fallback-video-${index}`} title={`Vidéo ${index + 1} : ${articleTitle}`} url={url} />
+              : null
+          ))}
+        </div>
+      )}
+    </>
   );
 }
