@@ -33,3 +33,24 @@ export function isHttpUrl(value) {
     return false;
   }
 }
+
+export function getYouTubeVideoId(value) {
+  if (!isHttpUrl(value)) return null;
+
+  const url = new URL(value);
+  const host = url.hostname.toLowerCase();
+  let videoId = null;
+
+  if (host === "youtu.be") {
+    videoId = url.pathname.split("/").filter(Boolean)[0];
+  } else if (["youtube.com", "www.youtube.com", "m.youtube.com", "youtube-nocookie.com", "www.youtube-nocookie.com"].includes(host)) {
+    const segments = url.pathname.split("/").filter(Boolean);
+    if (url.pathname === "/watch") {
+      videoId = url.searchParams.get("v");
+    } else if (["shorts", "embed", "live"].includes(segments[0])) {
+      videoId = segments[1];
+    }
+  }
+
+  return videoId && /^[A-Za-z0-9_-]{11}$/.test(videoId) ? videoId : null;
+}

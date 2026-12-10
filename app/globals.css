@@ -5571,6 +5571,15 @@ a {
   object-fit: contain;
 }
 
+.article-video iframe {
+  display: block;
+  width: min(100%, 360px);
+  aspect-ratio: 9 / 16;
+  margin-inline: auto;
+  border: 0;
+  background: #101010;
+}
+
 @media (max-width: 700px) {
   .article-videos {
     grid-template-columns: 1fr;

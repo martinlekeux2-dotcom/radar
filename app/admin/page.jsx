@@ -863,7 +863,7 @@ function ArticleEditor({ article, onClose, onSave, busy, error }) {
           </div>
           <div className="admin-form-wide admin-article-videos">
             <h3>Vidéos de l’article</h3>
-            <p className="admin-muted">Ajoutez jusqu’à deux vidéos verticales. Elles seront affichées après le corps de l’article.</p>
+            <p className="admin-muted">Collez une URL YouTube (y compris un Short) ou importez un fichier vidéo vertical. Les vidéos apparaîtront après le corps de l’article.</p>
             <label>Vidéo 1 (URL)<input name="video_url_1" onChange={updateField} type="url" value={form.video_url_1 ?? ""} /></label>
             <div><MediaUploadControl kind="video" onUploaded={(url) => setForm((current) => ({ ...current, video_url_1: url }))} onUploadingChange={onUploadingChange} /></div>
             <label>Vidéo 2 (URL)<input name="video_url_2" onChange={updateField} type="url" value={form.video_url_2 ?? ""} /></label>
