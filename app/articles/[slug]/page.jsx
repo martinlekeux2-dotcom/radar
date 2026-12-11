@@ -44,6 +44,7 @@ export default async function ArticlePage({ params }) {
         <ArticleContent
           articleTitle={article.title}
           content={article.content}
+          videoCaptions={[article.video_caption_1, article.video_caption_2]}
           videoUrls={[article.video_url_1, article.video_url_2]}
         />
         {article.callout && (

@@ -5564,7 +5564,14 @@ a {
   margin: 0;
   overflow: hidden;
   border-radius: 12px;
-  background: #101010;
+  background: #fff;
+}
+
+.article-video figcaption {
+  padding: 8px 2px 0;
+  color: #77766f;
+  font-size: 12px;
+  line-height: 1.5;
 }
 
 .article-video video {

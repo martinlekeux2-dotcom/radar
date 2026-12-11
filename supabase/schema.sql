@@ -9,6 +9,8 @@ create table if not exists public.articles (
   callout text,
   video_url_1 text,
   video_url_2 text,
+  video_caption_1 text,
+  video_caption_2 text,
   category text not null,
   location text,
   cover_image_url text,
@@ -28,6 +30,8 @@ alter table public.articles
 alter table public.articles
   add column if not exists show_on_home boolean not null default true;
 alter table public.articles
+  add column if not exists pinned_in_latest boolean not null default false;
+alter table public.articles
   add column if not exists menu_section text;
 alter table public.articles
   add column if not exists cover_image_caption text;
@@ -37,6 +41,10 @@ alter table public.articles
   add column if not exists video_url_1 text;
 alter table public.articles
   add column if not exists video_url_2 text;
+alter table public.articles
+  add column if not exists video_caption_1 text;
+alter table public.articles
+  add column if not exists video_caption_2 text;
 alter table public.articles
   add column if not exists show_as_reportage boolean not null default false;
 

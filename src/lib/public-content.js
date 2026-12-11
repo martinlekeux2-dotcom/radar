@@ -27,7 +27,7 @@ export async function getPublishedArticles({ homeOnly = false, reportageOnly = f
 
   let query = client
     .from("articles")
-    .select("id, title, slug, excerpt, content, category, location, author_name, cover_image_url, cover_image_caption, tags, status, published_at, show_on_home, featured_on_home, show_as_reportage, menu_section")
+    .select("id, title, slug, excerpt, content, category, location, author_name, cover_image_url, cover_image_caption, tags, status, published_at, show_on_home, pinned_in_latest, featured_on_home, show_as_reportage, menu_section")
     .eq("status", "published")
     .order("featured_on_home", { ascending: false })
     .order("published_at", { ascending: false });
@@ -200,7 +200,7 @@ export async function getPublishedArticle(slug) {
 
   const { data, error } = await client
     .from("articles")
-    .select("id, title, slug, excerpt, content, callout, video_url_1, video_url_2, category, location, author_name, cover_image_url, cover_image_caption, published_at")
+    .select("id, title, slug, excerpt, content, callout, video_url_1, video_url_2, video_caption_1, video_caption_2, category, location, author_name, cover_image_url, cover_image_caption, published_at")
     .eq("status", "published")
     .eq("slug", slug)
     .maybeSingle();

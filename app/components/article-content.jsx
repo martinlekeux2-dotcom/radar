@@ -39,7 +39,7 @@ export function renderInlineMarkdown(text) {
   });
 }
 
-function ArticleVideo({ url, title }) {
+function ArticleVideo({ url, title, caption }) {
   if (!url) return null;
 
   const youtubeVideoId = getYouTubeVideoId(url);
@@ -57,11 +57,12 @@ function ArticleVideo({ url, title }) {
       ) : (
         <video controls playsInline preload="metadata" src={url}>Votre navigateur ne peut pas lire cette vidéo.</video>
       )}
+      {caption?.trim() && <figcaption>{caption.trim()}</figcaption>}
     </figure>
   );
 }
 
-export default function ArticleContent({ content, videoUrls = [], articleTitle = "Article" }) {
+export default function ArticleContent({ content, videoUrls = [], videoCaptions = [], articleTitle = "Article" }) {
   const blocks = [];
   const positionedVideos = new Set();
   let paragraph = [];
@@ -118,6 +119,7 @@ export default function ArticleContent({ content, videoUrls = [], articleTitle =
               <ArticleVideo
                 key={index}
                 title={`Vidéo ${block.position} : ${articleTitle}`}
+                caption={videoCaptions[block.position - 1]}
                 url={videoUrls[block.position - 1]}
               />
             );
@@ -133,7 +135,12 @@ export default function ArticleContent({ content, videoUrls = [], articleTitle =
         <div className="article-videos">
           {videoUrls.map((url, index) => (
             url && !positionedVideos.has(index + 1)
-              ? <ArticleVideo key={`fallback-video-${index}`} title={`Vidéo ${index + 1} : ${articleTitle}`} url={url} />
+              ? <ArticleVideo
+                  key={`fallback-video-${index}`}
+                  title={`Vidéo ${index + 1} : ${articleTitle}`}
+                  caption={videoCaptions[index]}
+                  url={url}
+                />
               : null
           ))}
         </div>

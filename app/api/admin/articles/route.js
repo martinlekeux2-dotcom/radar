@@ -12,10 +12,13 @@ function validateArticle(body) {
   const callout = typeof body.callout === "string" ? body.callout.trim() : "";
   const videoUrl1 = typeof body.video_url_1 === "string" ? body.video_url_1.trim() : "";
   const videoUrl2 = typeof body.video_url_2 === "string" ? body.video_url_2.trim() : "";
+  const videoCaption1 = typeof body.video_caption_1 === "string" ? body.video_caption_1.trim() : "";
+  const videoCaption2 = typeof body.video_caption_2 === "string" ? body.video_caption_2.trim() : "";
   const excerpt = typeof body.excerpt === "string" ? body.excerpt.trim() : "";
   const status = body.status;
   const menuSection = typeof body.menu_section === "string" ? body.menu_section.trim() : "";
   const showOnHome = body.show_on_home === undefined ? false : body.show_on_home;
+  const pinnedInLatest = body.pinned_in_latest === undefined ? false : body.pinned_in_latest;
   const featuredOnHome = body.featured_on_home === undefined ? false : body.featured_on_home;
   const showAsReportage = body.show_as_reportage === undefined ? false : body.show_as_reportage;
   const syncLiveUpdate = body.sync_live_update === undefined ? false : body.sync_live_update;
@@ -34,6 +37,9 @@ function validateArticle(body) {
   }
   if (typeof showOnHome !== "boolean") {
     return { error: "Le choix d’affichage sur l’accueil n’est pas valide." };
+  }
+  if (typeof pinnedInLatest !== "boolean") {
+    return { error: "Le choix d’épinglage dans les dernières actualités n’est pas valide." };
   }
   if (typeof featuredOnHome !== "boolean") {
     return { error: "Le choix de l’article à la une n’est pas valide." };
@@ -72,9 +78,12 @@ function validateArticle(body) {
       callout: callout || null,
       video_url_1: videoUrl1 || null,
       video_url_2: videoUrl2 || null,
+      video_caption_1: videoCaption1 || null,
+      video_caption_2: videoCaption2 || null,
       excerpt: excerpt || null,
       location: location || null,
       show_on_home: showOnHome,
+      pinned_in_latest: pinnedInLatest,
       featured_on_home: featuredOnHome,
       show_as_reportage: showAsReportage,
       menu_section: menuSection || null,
@@ -133,7 +142,7 @@ export async function GET(request) {
   return withAdmin(request, async ({ db }) => {
     const { data, error } = await db
       .from("articles")
-      .select("id, title, slug, excerpt, content, callout, video_url_1, video_url_2, category, location, author_name, cover_image_url, cover_image_caption, tags, status, published_at, created_at, updated_at, show_on_home, featured_on_home, show_as_reportage, menu_section")
+      .select("id, title, slug, excerpt, content, callout, video_url_1, video_url_2, video_caption_1, video_caption_2, category, location, author_name, cover_image_url, cover_image_caption, tags, status, published_at, created_at, updated_at, show_on_home, pinned_in_latest, featured_on_home, show_as_reportage, menu_section")
       .order("updated_at", { ascending: false });
 
     if (error) {

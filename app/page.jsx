@@ -120,7 +120,9 @@ export default async function Home({ searchParams }) {
   const articleSource = databaseArticles ?? articles;
   const latestArticles = databaseArticles === null
     ? articleSource
-    : articleSource.filter((article) => article.show_on_home);
+    : articleSource
+        .filter((article) => article.show_on_home)
+        .sort((left, right) => Number(right.pinned_in_latest) - Number(left.pinned_in_latest));
   const matchingArticles = query
     ? articleSource.filter((article) =>
         `${article.category} ${article.title} ${article.excerpt ?? ""}`

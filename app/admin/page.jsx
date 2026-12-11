@@ -91,10 +91,13 @@ const emptyArticle = {
   callout: "",
   video_url_1: "",
   video_url_2: "",
+  video_caption_1: "",
+  video_caption_2: "",
   location: "",
   cover_image_url: "",
   cover_image_caption: "",
   show_on_home: false,
+  pinned_in_latest: false,
   featured_on_home: false,
   show_as_reportage: false,
   sync_live_update: false,
@@ -829,6 +832,13 @@ function ArticleEditor({ article, onClose, onSave, busy, error }) {
             Afficher dans les dernières actualités de l’accueil
           </label>
           <label className="admin-toggle-field">
+            <input checked={form.pinned_in_latest ?? false} name="pinned_in_latest" onChange={(event) => setForm((current) => ({
+              ...current,
+              pinned_in_latest: event.target.checked,
+            }))} type="checkbox" />
+            Épingler en tête des dernières actualités
+          </label>
+          <label className="admin-toggle-field">
             <input checked={form.featured_on_home ?? false} name="featured_on_home" onChange={(event) => setForm((current) => ({
               ...current,
               featured_on_home: event.target.checked,
@@ -912,8 +922,10 @@ function ArticleEditor({ article, onClose, onSave, busy, error }) {
             <p className="admin-muted">Collez une URL YouTube (y compris un Short) ou importez un fichier vidéo vertical, puis choisissez son emplacement dans le corps du texte.</p>
             <label>Vidéo 1 (URL)<input name="video_url_1" onChange={updateField} type="url" value={form.video_url_1 ?? ""} /></label>
             <div><MediaUploadControl kind="video" onUploaded={(url) => setForm((current) => ({ ...current, video_url_1: url }))} onUploadingChange={onUploadingChange} /></div>
+            <label className="admin-form-wide">Légende de la vidéo 1<textarea name="video_caption_1" onChange={updateField} rows={2} value={form.video_caption_1 ?? ""} /></label>
             <label>Vidéo 2 (URL)<input name="video_url_2" onChange={updateField} type="url" value={form.video_url_2 ?? ""} /></label>
             <div><MediaUploadControl kind="video" onUploaded={(url) => setForm((current) => ({ ...current, video_url_2: url }))} onUploadingChange={onUploadingChange} /></div>
+            <label className="admin-form-wide">Légende de la vidéo 2<textarea name="video_caption_2" onChange={updateField} rows={2} value={form.video_caption_2 ?? ""} /></label>
           </div>
         </div>
         {error && <p className="admin-alert" role="alert">{error}</p>}
